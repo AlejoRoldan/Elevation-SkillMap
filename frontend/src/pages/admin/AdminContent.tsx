@@ -1,6 +1,7 @@
 import { useAdminText } from '../../i18n/useAdminText'
 import { useLanguage } from '../../i18n/useLanguage'
-import landingFields from '../../../../shared/landing-content.json'
+import baseFields from '../../../../shared/landing-content.json'
+import v7Fields from '../../../../shared/landing-content-v7.json' // ES-422: también se editan los textos de la v7 (esta pantalla se carga aparte)
 import { LandingPendingPanel } from './LandingPendingPanel'
 import { LandingConflict } from './LandingConflict'
 import { conflictId, expectedFor, readSaveOutcome, readVersions, type LandingVersion } from './landingVersions.ts'
@@ -14,6 +15,9 @@ import './adminContent.css'
 // HU-074 + HU-075 — CMS completo: Landing + Precios + Validaciones terapeutas
 
 import { memo, useEffect, useMemo, useState, useCallback, useRef } from 'react'
+
+// Se une al pedirlo y no al cargar el módulo.
+const landingFields = () => [...baseFields, ...v7Fields]
 
 const API = import.meta.env.VITE_BACKEND_URL ?? (import.meta.env.DEV ? 'http://localhost:8080' : '')
 
@@ -496,7 +500,7 @@ function LandingTab() {
     { key: 'hero_title',         label: 'Título Hero' },
     { key: 'hero_subtitle',      label: 'Subtítulo Hero' },
     { key: 'cta_primary',        label: 'CTA Principal' },
-    ...landingFields.filter(({ key }) => !PENDING_KEYS.has(key)).map(({ key }) => ({ key, label: landingFieldLabel(key, interfaceLang) })), // ES-90: los pendientes se editan en su panel
+    ...landingFields().filter(({ key }) => !PENDING_KEYS.has(key)).map(({ key }) => ({ key, label: landingFieldLabel(key, interfaceLang) })), // ES-90: los pendientes se editan en su panel
   ], [interfaceLang])
 
   useEffect(() => {

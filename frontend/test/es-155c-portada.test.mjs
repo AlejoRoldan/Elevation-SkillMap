@@ -9,7 +9,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { createLoader } from './support/loadTsx.mjs'
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8')
-const catalog = JSON.parse(read('../../shared/landing-content.json'))
+const catalog = [...JSON.parse(read('../../shared/landing-content.json')), ...JSON.parse(read('../../shared/landing-content-v7.json'))]
 const portada = catalog.filter(entry => entry.key.startsWith('landing.portada.'))
 const byKey = Object.fromEntries(catalog.map(entry => [entry.key, entry]))
 const root = new URL('../src/components/portada/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')

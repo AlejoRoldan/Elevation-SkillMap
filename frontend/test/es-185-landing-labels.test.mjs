@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { landingFieldLabel } from '../src/pages/admin/landingLabels.ts'
 
-const catalog = JSON.parse(fs.readFileSync(new URL('../../shared/landing-content.json', import.meta.url), 'utf8'))
+const catalog = ['landing-content.json', 'landing-content-v7.json'].flatMap((file) => JSON.parse(fs.readFileSync(new URL(`../../shared/${file}`, import.meta.url), 'utf8')))
 
 test('ES-185: every catalog key has a distinct readable label in both interface languages', () => {
   for (const lang of ['es', 'en']) {

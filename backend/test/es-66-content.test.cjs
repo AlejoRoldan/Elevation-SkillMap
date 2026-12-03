@@ -71,13 +71,15 @@ test('ES-66: staging seed refuses other environments and preserves edits on reru
 
 test('ES-66: browser resolver falls back per language on missing, blank, malformed and failed responses', async t => {
   const { landingText, loadLandingContent } = await import('../../frontend/src/content/landingContent.ts');
+  const { landingV7Text } = await import('../../frontend/src/content/landingV7Content.ts'); // ES-422: resuelve las claves v7 y delega el resto
   const key = 'landing.hero.title';
   assert.equal(new Set(catalog.map(entry => entry.key)).size, catalog.length);
   for (const lang of ['es', 'en']) for (const entry of catalog) {
     assert.equal(typeof entry[lang], 'string');
     assert.ok(entry[lang].trim());
-    assert.equal(landingText(entry.key, lang, { [entry.key]: ' ' }), entry[lang]);
-    assert.equal(landingText(entry.key, lang), entry[lang]);
+    assert.equal(landingV7Text(entry.key, lang, { [entry.key]: ' ' }), entry[lang]);
+    assert.equal(landingV7Text(entry.key, lang), entry[lang]);
+    assert.equal(landingV7Text(entry.key, lang, { [entry.key]: 'Editado' }), 'Editado');
   }
   for (const response of [
     () => Promise.reject(new Error('Network down')),
