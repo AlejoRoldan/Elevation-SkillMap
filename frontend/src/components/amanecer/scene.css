@@ -1,0 +1,29 @@
+/* ES-418 · Colores --sc-* de la escena, copiados de landing-v7/landing.css y limitados a .sc-scene (no se toca tokens.css). */
+.sc-scene {
+  --sy: .83; position: relative; width: 100%; height: 100%;
+--sc-top0:#d9dbea;--sc-top1:#8f98ec;--sc-mid0:#e3e2ee;--sc-mid1:#f1a8c4;--sc-hor0:#ebeaf0;--sc-hor1:#ffd98c;
+--sc-far0:#c8cbdd;--sc-far1:#9a8fe0;--sc-mid-r0:#b3b7cf;--sc-mid-r1:#6a60c0;--sc-mass0:#868ba8;--sc-mass1:#24427a;--sc-mass-b0:#6f7594;--sc-mass-b1:#12304f;
+--sc-mead0:#9aa6a2;--sc-mead1:#1c7a6c;--sc-mead-b0:#7e8b88;--sc-mead-b1:#0d4a45;--sc-tree0:#6c7a78;--sc-tree1:#0a3f3b;
+--sc-glow:#ffcf7a;--sc-sun:#fff3c4;--sc-cloud:#ffffff;--sc-lit:#ffc46b;--sc-rim:#fff0b0;--sc-snow:#ffffff;
+--sc-reach-a:rgba(255,226,140,.62);--sc-reach-b:rgba(255,226,140,.04);--sc-ring:#ffffff;--sc-trail:#fff3c4;--sc-mark:#ffffff;--sc-mark-ring:#3a3796;--sc-flag:#ff5d73;--sc-flag-pole:#ffffff;--sc-stars:0
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .sc-scene {
+--sc-top0:#0c1030;--sc-top1:#15175a;--sc-mid0:#141a48;--sc-mid1:#5a2b78;--sc-hor0:#1c2357;--sc-hor1:#a14670;
+--sc-far0:#262d66;--sc-far1:#4a3a8c;--sc-mid-r0:#1b2154;--sc-mid-r1:#2c2373;--sc-mass0:#161b44;--sc-mass1:#0c1a44;--sc-mass-b0:#10143a;--sc-mass-b1:#070f2c;
+--sc-mead0:#10293a;--sc-mead1:#0f4d4b;--sc-mead-b0:#0c1f30;--sc-mead-b1:#08302f;--sc-tree0:#0b1a2b;--sc-tree1:#062a2a;
+--sc-glow:#ff9d8a;--sc-sun:#ffe9b0;--sc-cloud:#c9b8ff;--sc-lit:#ff9a7e;--sc-rim:#ffd6a0;--sc-snow:#f1ecff;
+--sc-reach-a:rgba(255,200,120,.5);--sc-reach-b:rgba(255,200,120,.03);--sc-ring:#ffe9b0;--sc-trail:#ffe9b0;--sc-mark:#ffffff;--sc-mark-ring:#090c26;--sc-flag:#ff8a9d;--sc-flag-pole:#ffffff;--sc-stars:.9
+  }
+}
+:root[data-theme='dark'] .sc-scene {
+--sc-top0:#0c1030;--sc-top1:#15175a;--sc-mid0:#141a48;--sc-mid1:#5a2b78;--sc-hor0:#1c2357;--sc-hor1:#a14670;
+--sc-far0:#262d66;--sc-far1:#4a3a8c;--sc-mid-r0:#1b2154;--sc-mid-r1:#2c2373;--sc-mass0:#161b44;--sc-mass1:#0c1a44;--sc-mass-b0:#10143a;--sc-mass-b1:#070f2c;
+--sc-mead0:#10293a;--sc-mead1:#0f4d4b;--sc-mead-b0:#0c1f30;--sc-mead-b1:#08302f;--sc-tree0:#0b1a2b;--sc-tree1:#062a2a;
+--sc-glow:#ff9d8a;--sc-sun:#ffe9b0;--sc-cloud:#c9b8ff;--sc-lit:#ff9a7e;--sc-rim:#ffd6a0;--sc-snow:#f1ecff;
+--sc-reach-a:rgba(255,200,120,.5);--sc-reach-b:rgba(255,200,120,.03);--sc-ring:#ffe9b0;--sc-trail:#ffe9b0;--sc-mark:#ffffff;--sc-mark-ring:#090c26;--sc-flag:#ff8a9d;--sc-flag-pole:#ffffff;--sc-stars:.9
+}
+/* Apilado (≤ 900 px): la escena ocupa su propio bloque y la geometría no se comprime. */
+@media (max-width: 900px) { .sc-scene { --sy: 1; height: 68vw; min-height: 300px; max-height: 480px; } }
+.sc-canvas { display: block; width: 100%; height: 100%; }
+.sc-status { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
