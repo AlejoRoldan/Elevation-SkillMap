@@ -237,13 +237,21 @@ test('ES-416 (adicional): el informe la marca como ajena a ci.yml y su fallo dej
 
 const { sanitize, renderSummary } = require('./summary.cjs');
 
+// Valores inventados, armados por partes: el repositorio no debe contener nada con forma de secreto, ni siquiera de prueba.
+const FAKE = {
+  anthropic: ['sk', 'ant', 'abcdefghij0123456789'].join('-'),
+  github: ['ghp', 'abcdefghijklmnopqrstuvwxyz012345'].join('_'),
+  databaseUrl: ['postgres:', '', 'admin:clave-secreta@db.example.org', 'x'].join('/'),
+};
+const pemLine = (edge, kind) => `${'-'.repeat(5)}${edge} ${kind}${'-'.repeat(5)}`;
+
 test('ES-416: el resumen para el PR no lleva rutas del equipo, usuario, correos reales ni secretos', () => {
   const options = { paths: { REPO: 'D:\\trabajo\\repo privado' }, user: 'fulanita' };
   const home = require('node:os').homedir();
   const dirty = [
     home + '\\x\\a.js', home.replaceAll('\\', '/') + '/b.js', 'C:\\Users\\otra.persona\\c', '/c/Users/otra/d', 'file:///C:/Users/otra/e', JSON.stringify('C:\\Users\\Otra\\f'), '/home/runner2/g', '/Users/mac/h',
     'D:/trabajo/repo privado/backend', '/d/trabajo/repo privado', require('node:os').tmpdir() + '\\ci-local-1', 'usuario fulanita', 'persona.real@empresa.com.co',
-    'sk-ant-abcdefghij0123456789', 'ghp_abcdefghijklmnopqrstuvwxyz012345', 'postgres://admin:clave-secreta@db.example.org/x', 'SMTP password=SuperClave123', 'eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MX0ABC.c2lnbmF0dXJlMTIz',
+    FAKE.anthropic, FAKE.github, FAKE.databaseUrl, 'SMTP password=SuperClave123', 'eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MX0ABC.c2lnbmF0dXJlMTIz',
   ].join('\n');
   const clean = sanitize(dirty, options);
   for (const leak of ['otra', 'Otra', 'runner2', '/Users/mac', 'repo privado', 'fulanita', 'empresa.com', 'sk-ant', 'ghp_', 'clave-secreta', 'SuperClave', 'eyJhbGci']) assert.ok(!clean.includes(leak), leak + ' → ' + clean);
@@ -293,7 +301,7 @@ test('QA-488-02: el resumen no deja pasar variables *_SECRET, JSON con password,
     'JWT_SECRET=0123456789abcdef0123456789abcdef': '0123456789abcdef', 'DATA_ENCRYPTION_KEY=abcdef0123456789abcdef0123456789': 'abcdef0123456789',
     'NPM_TOKEN=npm_abcdefghijklmnop': 'npm_abcdefgh', 'SMTP_PASS_WORD: hunter22222': 'hunter22222', 'db_password = "p4ssw0rd-largo"': 'p4ssw0rd', 'SUPABASE_SERVICE_ROLE_KEY=eyxxxxxxxxxxxxxxxx': 'eyxxxxxxxxxxxx',
     '{"password":"clave-en-json","user":"a"}': 'clave-en-json', "{ 'api_key': 'abcd1234efgh' }": 'abcd1234efgh', 'Authorization: Bearer abcdefghijklmnopqrstuvwxyz': 'abcdefghijklmnop', 'authorization: Basic dXNlcjpwYXNzd29yZA==': 'dXNlcjpwYXNz',
-    '-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASC\n-----END PRIVATE KEY-----': 'MIIEvQIBADANBg', '-----BEGIN RSA PRIVATE KEY-----\nMIIEowIBAAKCAQEA': 'MIIEowIBAAKC',
+    [[pemLine('BEGIN', 'PRIVATE KEY'), 'MIIEvQIBADANBgkqhkiG9w0BAQEFAASC', pemLine('END', 'PRIVATE KEY')].join('\n')]: 'MIIEvQIBADANBg', [[pemLine('BEGIN', 'RSA PRIVATE KEY'), 'MIIEowIBAAKCAQEA'].join('\n')]: 'MIIEowIBAAKC',
     ['\\\\' + host + '\\recurso\\x']: host, ['servidor ' + host + ' falló']: host, 'C:\\Users\\Ana Pérez\\Documents\\x': 'Ana', 'C:\\Users\\Juan Carlos Gómez\\x': 'Gómez',
   };
   for (const [dirty, leak] of Object.entries(cases)) assert.ok(!sanitize(dirty, { paths: {}, user: 'zzzzzz' }).includes(leak), `${leak} ← ${sanitize(dirty, { paths: {}, user: 'zzzzzz' })}`);
