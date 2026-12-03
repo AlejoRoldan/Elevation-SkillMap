@@ -35,8 +35,11 @@ Opcional: `--capacidades=clave1,clave2,…` (las claves del catálogo de habilid
 - Usa **las mismas funciones de validación del servidor** (`utils/routeCatalog.js`) y dice hoja, fila y columna de cada problema.
 - **No usa base de datos ni red y no escribe nada.**
 - Salida 0 = sin errores; 1 = hay errores; 2 = no se pudo leer el archivo. Los «AVISO» no impiden publicar.
-- Rechaza contenido de ejemplo (direcciones `example.org` y similares, o las palabras «ficticio»/«sintético»). `--permitir-ejemplo` solo sirve para probar el archivo de ejemplo.
-- Es estricto en una cosa más que el servidor: **cada recurso necesita al menos una ruta** (ver «Fallo conocido»).
+- Rechaza contenido de ejemplo: direcciones `example.org` y similares, o las marcas «EJEMPLO FICTICIO», «FICTITIOUS EXAMPLE», «[SINTÉTICO]» y «[SYNTHETIC]». Un texto de prueba sin esas marcas ni esas direcciones no se detecta. `--permitir-ejemplo` solo sirve para probar el archivo de ejemplo.
+- Además de rechazar el contenido de ejemplo, es **más estricto que el servidor** en tres cosas. El servidor y la pantalla las dejarían pasar:
+  1. cada **barrera** necesita los dos idiomas;
+  2. no se puede **repetir una capacidad** en la misma ruta;
+  3. las **notas opcionales** (del contexto, de la exposición a la IA de una tarea y de habilitación) van en los dos idiomas o en ninguno. Si escribes las notas a mano en la pantalla, respeta esta regla tú.
 
 Que el validador pase **no** comprueba que el contenido sea verdadero ni que las páginas existan.
 
@@ -49,13 +52,14 @@ Antes: archivo validado sin errores, y una cuenta con rol `admin` o `superadmin`
 1. Entra y abre **Contenido → Catálogo de rutas**.
 2. Pulsa **Crear borrador** (si ya hay uno, **Abrir borrador**). La persona participante no ve nada del borrador.
 3. **El borrador nace como copia de la versión publicada.** Si la publicada es la de prueba, abre **cada** elemento marcado como contenido de prueba y pulsa **Quitar elemento**, en las cinco secciones. Comprueba que no quede ninguno antes de seguir.
-   - ⚠️ En un entorno con `ALLOW_SYNTHETIC_CATALOG=true` (así está pensado staging) **el servidor no impide publicar una mezcla de datos reales y de prueba**. En un entorno sin esa variable la publicación se rechaza.
+   - El servidor **rechaza publicar una mezcla** de elementos de prueba y reales, en cualquier entorno (ES-413). La pantalla muestra «No se puede publicar contenido de prueba en este entorno» aunque la causa sea la mezcla.
+   - ⚠️ **Límite:** solo mira la marca de contenido de prueba. Un elemento de prueba que **edites** con datos reales conserva la marca: quítalo y créalo de nuevo. Un texto de prueba sin la marca no se detecta.
    - Como el máximo es de 6 contextos y la versión de prueba ya usa 6, hay que quitarlos antes de añadir los reales.
 4. Carga en este orden (las casillas de una ruta salen de lo que ya existe): **Contextos → Fuentes → Roles y rutas → Ofertas → Recursos**. En cada una: **Añadir elemento**, escribe en **Clave estable** la clave de la fila, llena los campos y pulsa **Guardar borrador**.
    - Tareas, barreras y capacidades están **dentro** de cada ruta: **Añadir fila**.
    - Ruta **sin** barreras o **sin** capacidades: añade una fila de esa lista y quítala con **Quitar fila** antes de guardar. Si nunca se toca la lista, la pantalla dirá que faltan datos.
    - Fuente sin país (`NO APLICA` en la plantilla): marca **No aplica país**.
-   - En cada recurso marca **al menos un rol** en «Roles vinculados».
+   - En cada recurso marca **al menos un rol** en «Roles vinculados» (sin él, no se puede publicar).
    - No cierres la pestaña sin guardar; si aparece «No pudimos verificar el resultado», revisa lo guardado antes de repetir.
 5. En la vista de la versión, cada elemento debe decir **Completo** y no debe aparecer «Faltan datos para publicar».
 6. Compara el número de elementos por sección con las filas que informó el validador.
@@ -65,10 +69,6 @@ Antes: archivo validado sin errores, y una cuenta con rol `admin` o `superadmin`
 ### Corregir o volver atrás
 
 Una versión publicada **no se puede editar** y no hay botón para restaurar una anterior. Para corregir: **Crear borrador** (copia la vigente), corrige y publica de nuevo; la anterior queda archivada. Si las personas ya habían guardado preferencias o elegido una ruta, cambiar o quitar claves puede hacer que su elección aparezca como «la base cambió» y deban revisarla: **no cambies una clave ya publicada**.
-
-## Fallo conocido del servidor (no se corrige en ES-410)
-
-El servidor y la pantalla permiten publicar un **recurso sin roles vinculados**, pero el cálculo de rutas (`utils/routeEngine.js`) supone que la lista existe y falla con `TypeError` en cuanto hay una ruta candidata. Se reproduce con `calculateRoutes` y un recurso sin `roleKeys`. Hasta que se corrija, **ningún recurso se publica sin al menos un rol**; el validador lo exige.
 
 ## Para quien cambie los campos
 

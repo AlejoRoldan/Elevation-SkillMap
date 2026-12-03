@@ -126,11 +126,33 @@ test('ES-410: un precio escrito con separador de miles no se convierte en otro n
   assert.equal(ok.items.resources.get('ejemplo_recurso').price.amount, 1500000);
 });
 
-test('ES-410: un recurso sin rutas es error — el servidor lo publica, pero el cálculo de rutas falla con él', () => {
+test('ES-413: un recurso sin rutas es un solo error, el mismo requisito que exige el servidor', () => {
   const data = clone(EXAMPLE); delete data.Recursos[0].roleKeys;
-  assertError(run(data), 'Recursos', /al menos una ruta/);
-  const resource = server.normalizeItem('resources', { ...seed.resources.rec_analisis, roleKeys: undefined });
-  assert.deepEqual(server.missingFor('resources', resource), [], 'si esto cambia, el servidor ya lo exige y la regla local sobra');
+  const result = run(data);
+  assertError(result, 'Recursos', /al menos una ruta/);
+  assert.equal(errors(result).length, 1, JSON.stringify(errors(result)));
+});
+
+test('QA-482-04: las notas opcionales van en los dos idiomas o en ninguno, señalando la columna que falta', () => {
+  const pairs = [['Contextos', 'note'], ['Tareas', 'aiExposure.note'], ['Rutas', 'regulated.note']];
+  for (const [sheet, base] of pairs) {
+    const empty = clone(EXAMPLE); delete empty[sheet][0][`${base}.es`]; delete empty[sheet][0][`${base}.en`];
+    assert.deepEqual(errors(run(empty)), [], `${sheet} sin nota`);
+    const full = clone(empty); full[sheet][0][`${base}.es`] = 'FICTICIO nota'; full[sheet][0][`${base}.en`] = 'FICTITIOUS note';
+    assert.deepEqual(errors(run(full)), [], `${sheet} con las dos`);
+    for (const [filled, missing] of [['es', 'en'], ['en', 'es']]) {
+      const data = clone(empty); data[sheet][0][`${base}.${filled}`] = 'FICTICIO nota';
+      const found = errors(run(data));
+      assert.equal(found.length, 1, `${sheet} solo ${filled}: ${JSON.stringify(found)}`);
+      assert.deepEqual([found[0].sheet, found[0].row, found[0].column], [sheet, 4, columnName(sheet, `${base}.${missing}`)]);
+    }
+  }
+  // Ruta regulada con la nota en un solo idioma: también un único error, sin repetirlo como «falta la nota».
+  const regulated = withCell('Rutas', 'regulated.isRegulated', 'SI'); regulated.Rutas[0]['regulated.note.es'] = 'FICTICIO nota';
+  const found = errors(run(regulated));
+  assert.deepEqual(found.map((p) => p.column), [columnName('Rutas', 'regulated.note.en')], JSON.stringify(found));
+  // Todo par opcional de la plantilla queda cubierto por esta prueba: si se añade otro, esta lista obliga a probarlo.
+  assert.deepEqual(SHEETS.flatMap((s) => s.columns.filter((c) => c.pairWith && !c.required && c.path.endsWith('.es')).map((c) => [s.name, c.path.slice(0, -3)])).sort(), [...pairs].sort());
 });
 
 test('ES-410: claves repetidas, referencias rotas, rutas inexistentes y topes', () => {
@@ -154,6 +176,19 @@ test('ES-410: avisos (no bloquean) de fuente antigua, oferta vencida y claves de
   assert.equal(result.ok, true);
   const warnings = result.problems.map((p) => p.message).join(' | ');
   assert.match(warnings, /desactualizada/); assert.match(warnings, /vencida/); assert.match(warnings, /«comunicacion» no está en la lista/);
+});
+
+test('QA-482-02: «datos sintéticos» o «ciencia ficción» son contenido legítimo; las marcas de prueba y los dominios de ejemplo se siguen rechazando', () => {
+  const real = clone(EXAMPLE);
+  const text = (value) => JSON.parse(JSON.stringify(value).replaceAll('EJEMPLO FICTICIO', 'Contenido').replaceAll('FICTITIOUS EXAMPLE', 'Content').replaceAll('https://example.org/', 'https://sitio.org/').replaceAll('Persona Ficticia', 'Persona Real'));
+  const data = text(real);
+  Object.assign(data.Rutas[0], { 'labels.es': 'Analista de datos sintéticos', 'labels.en': 'Synthetic biology technician', 'industry.es': 'Fibras sintéticas', 'industry.en': 'Science fiction publishing' });
+  data.Fuentes[0].title = 'Ciencia ficción y ciencia ficticia en el trabajo';
+  assert.deepEqual(errors(run(data, { allowExample: false })), []);
+  for (const [sheet, columnPath, value] of [['Rutas', 'labels.es', '[SINTÉTICO] rol'], ['Rutas', 'labels.en', '[SYNTHETIC] role'], ['Fuentes', 'title', 'Ejemplo ficticio'], ['Fuentes', 'url', 'https://example.org./a'], ['Ofertas', 'url', 'https://sub.example.com/a'], ['Recursos', 'url', 'https://sitio.test/a']]) {
+    const marked = clone(data); marked[sheet][0][columnPath] = value;
+    assertError(run(marked, { allowExample: false }), sheet, /ejemplo o de prueba/);
+  }
 });
 
 // Reescribe una hoja del ejemplo cambiando sus filas, como si la persona la hubiera tocado.
@@ -182,6 +217,31 @@ test('ES-410: archivos que no son .xlsx, demasiado grandes o con una parte que s
   assert.ok(bomb.length < 100000);
   assert.throws(() => unzip(bomb)('xl/workbook.xml'));
   assert.throws(() => readWorkbook(bomb));
+});
+
+test('QA-482-01: XML sin cerrar, millones de celdas, muchas hojas o la misma parte repetida se rechazan pronto', () => {
+  const rels = (n, target) => `<Relationships>${Array.from({ length: n }, (_, i) => `<Relationship Id="r${i}" Target="${target(i)}"/>`).join('')}</Relationships>`;
+  const book = (sheetXml, sheets = 1) => zip([['xl/workbook.xml', `<workbook><sheets>${Array.from({ length: sheets }, (_, i) => `<sheet name="h${i}" r:id="r${i}"/>`).join('')}</sheets></workbook>`], ['xl/_rels/workbook.xml.rels', rels(sheets, () => 'worksheets/s.xml')], ['xl/worksheets/s.xml', sheetXml]]);
+  const big = 4.9 * 1024 * 1024;
+  const hostile = {
+    'filas sin cerrar': book('<row >'.repeat(Math.floor(big / 6))),
+    'etiqueta sin fin': book('<row ' + 'a'.repeat(big)),
+    'atributo sin signo igual': book(`<row ${'a'.repeat(big)}></row>`),
+    'texto fonético sin cerrar': book(`<row><c t="inlineStr">${'<rPh >'.repeat(100000)}</c></row>`),
+    'un millón de celdas': book(`<row>${'<c/>'.repeat(1000000)}</row>`),
+    '200 hojas sobre la misma parte': book('<row></row>'.repeat(400000), 200),
+    '25 hojas que suman más de 20 MB': book(' '.repeat(big), 25),
+  };
+  // Muchas etiquetas largas sin ningún «=»: no se rechaza (es XML bien cerrado), pero se lee en tiempo lineal.
+  const slow = book(`<row><c ${'a'.repeat(3900)}></c></row>`.repeat(1200));
+  const before = process.hrtime.bigint();
+  assert.doesNotThrow(() => readWorkbook(slow));
+  assert.ok(Number(process.hrtime.bigint() - before) / 1e9 < 10, 'etiquetas largas: tarda demasiado');
+  for (const [what, buffer] of Object.entries(hostile)) {
+    const start = process.hrtime.bigint();
+    assert.throws(() => readWorkbook(buffer), /no es un \.xlsx válido|demasiad|más de/, what);
+    assert.ok(Number(process.hrtime.bigint() - start) / 1e9 < 20, `${what}: tarda demasiado`);
+  }
 });
 
 test('ES-410: el validador no abre ninguna base de datos (módulo vacío y sin driver pg) y la línea de comandos informa con 0, 1 y 2', () => {

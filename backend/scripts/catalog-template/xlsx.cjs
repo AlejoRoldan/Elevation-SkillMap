@@ -5,6 +5,10 @@ const zlib = require('node:zlib');
 
 const MAX_BYTES = 5 * 1024 * 1024; // tamaño máximo del archivo y de cada parte descomprimida
 const MAX_ROWS = 2000;
+const MAX_TOTAL_BYTES = 20 * 1024 * 1024; // suma de todo lo que se descomprime (una parte leída varias veces cuenta cada vez)
+const MAX_SHEETS = 30;
+const MAX_CELLS = 100000;
+const MAX_TAG = 4000; // longitud máxima de una etiqueta de apertura
 
 const CRC_TABLE = Array.from({ length: 256 }, (_, n) => { let c = n; for (let i = 0; i < 8; i++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
 const crc32 = (buf) => { let c = 0xffffffff; for (const b of buf) c = CRC_TABLE[(c ^ b) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
@@ -34,6 +38,7 @@ function unzip(buf) {
   if (end < 0) throw new Error('El archivo no es un .xlsx válido.');
   const count = buf.readUInt16LE(end + 10); let p = buf.readUInt32LE(end + 16);
   const entries = new Map();
+  let total = 0;
   for (let i = 0; i < count; i++) {
     if (buf.readUInt32LE(p) !== 0x02014b50) throw new Error('El archivo no es un .xlsx válido.');
     const method = buf.readUInt16LE(p + 10); const size = buf.readUInt32LE(p + 20);
@@ -42,7 +47,10 @@ function unzip(buf) {
     entries.set(name, () => {
       const start = at + 30 + buf.readUInt16LE(at + 26) + buf.readUInt16LE(at + 28);
       const data = buf.subarray(start, start + size);
-      return (method === 0 ? data : zlib.inflateRawSync(data, { maxOutputLength: MAX_BYTES })).toString('utf8');
+      const out = method === 0 ? data : zlib.inflateRawSync(data, { maxOutputLength: MAX_BYTES });
+      total += out.length;
+      if (total > MAX_TOTAL_BYTES) throw new Error('El archivo descomprimido es demasiado grande.');
+      return out.toString('utf8');
     });
     p += 46 + nameLen + extraLen + commentLen;
   }
@@ -86,9 +94,35 @@ function writeWorkbook(sheets) {
   return zip(files);
 }
 
-const attrs = (s) => Object.fromEntries([...s.matchAll(/([\w:]+)\s*=\s*"([^"]*)"/g)].map((m) => [m[1], unesc(m[2])]));
-const elements = (xml, tag) => [...xml.matchAll(new RegExp(`<(?:\\w+:)?${tag}(?=[\\s/>])([^>]*?)(?:/>|>([\\s\\S]*?)</(?:\\w+:)?${tag}>)`, 'g'))].map((m) => ({ attrs: attrs(m[1]), body: m[2] || '' }));
-const textOf = (xml) => elements(xml.replace(/<(?:\w+:)?rPh[\s\S]*?<\/(?:\w+:)?rPh>/g, ''), 't').map((t) => unesc(t.body)).join('');
+const attrs = (s) => Object.fromEntries([...s.matchAll(/(?<![\w:])([\w:]+)\s*=\s*"([^"]*)"/g)].map((m) => [m[1], unesc(m[2])]));
+const invalidFile = () => new Error('El archivo no es un .xlsx válido.');
+// Recorre las etiquetas `tag` en tiempo LINEAL: una etiqueta sin cerrar o desmesurada invalida el archivo en vez de releerlo entero cada vez.
+function* scan(xml, tag) {
+  const open = new RegExp(`<(?:\\w+:)?${tag}(?=[\\s/>])`, 'g');
+  const close = new RegExp(`</(?:\\w+:)?${tag}>`, 'g');
+  for (let match = open.exec(xml); match; match = open.exec(xml)) {
+    const gt = xml.indexOf('>', open.lastIndex);
+    if (gt < 0 || gt - open.lastIndex > MAX_TAG) throw invalidFile();
+    const selfClosing = xml[gt - 1] === '/';
+    const head = xml.slice(open.lastIndex, selfClosing ? gt - 1 : gt);
+    let body = ''; let end = gt + 1;
+    if (!selfClosing) {
+      close.lastIndex = gt + 1;
+      const closing = close.exec(xml);
+      if (!closing) throw invalidFile();
+      body = xml.slice(gt + 1, closing.index); end = close.lastIndex;
+    }
+    open.lastIndex = end;
+    yield { attrs: attrs(head), body, start: match.index, end };
+  }
+}
+const elements = (xml, tag, max = MAX_CELLS) => {
+  const out = [];
+  for (const element of scan(xml, tag)) { if (out.length >= max) throw new Error('El archivo tiene demasiados elementos.'); out.push(element); }
+  return out;
+};
+const without = (xml, tag) => { let out = ''; let at = 0; for (const element of scan(xml, tag)) { out += xml.slice(at, element.start); at = element.end; } return out + xml.slice(at); };
+const textOf = (xml) => elements(without(xml, 'rPh'), 't').map((t) => unesc(t.body)).join('');
 
 // Devuelve Map(nombre de hoja → filas); cada fila es { number, cells: [string] }. Las filas vacías no aparecen.
 function readWorkbook(buffer) {
@@ -98,14 +132,17 @@ function readWorkbook(buffer) {
   const targets = new Map(elements(rels, 'Relationship').map((r) => [r.attrs.Id, r.attrs.Target]));
   const shared = elements(part('xl/sharedStrings.xml') || '', 'si').map((si) => textOf(si.body));
   const out = new Map();
-  for (const sheet of elements(workbook, 'sheet')) {
+  let cellCount = 0;
+  for (const sheet of elements(workbook, 'sheet', MAX_SHEETS)) {
     const target = targets.get(sheet.attrs['r:id']) || '';
     const xml = part(target.startsWith('/') ? target.slice(1) : `xl/${target}`) || '';
     const rows = [];
-    for (const row of elements(xml, 'row')) {
+    for (const row of scan(xml, 'row')) {
       const cells = [];
       let next = 0;
-      for (const cell of elements(row.body, 'c')) {
+      for (const cell of scan(row.body, 'c')) {
+        cellCount += 1;
+        if (cellCount > MAX_CELLS) throw new Error('El archivo tiene demasiadas celdas.');
         const at = cell.attrs.r ? colIndex(cell.attrs.r) : next;
         next = at + 1;
         if (at > 200) continue;

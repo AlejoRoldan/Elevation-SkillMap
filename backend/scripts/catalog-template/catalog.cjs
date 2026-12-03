@@ -99,6 +99,18 @@ function readSheet(workbook, sheet, add) {
   return out;
 }
 
+// QA-482-04: un par ES/EN opcional con un solo idioma dejaría a la mitad de las personas sin ese texto. Señala la columna que falta.
+// (Los pares obligatorios ya se exigen aparte.) Devuelve los campos afectados para no repetir el aviso de «falta».
+function halfPairs(sheet, values, row, add) {
+  const fields = [];
+  for (const col of sheet.columns.filter((x) => x.pairWith && !x.required)) {
+    if (values.has(col.path) || !values.has(col.pairWith)) continue;
+    add('error', sheet.name, row, col.es, 'Llenaste esta nota en el otro idioma: escríbela también aquí, o deja las dos vacías.');
+    fields.push(col.path.split('.')[0]);
+  }
+  return fields;
+}
+
 const tryNormalize = (kind, item) => { try { return { ok: server.normalizeItem(kind, item) }; } catch (error) { if (error instanceof server.CatalogError) return { error }; throw error; } };
 const reason = (error, col) => (error.code === 'forbidden_label'
   ? 'Texto no permitido en el catálogo: porcentajes en descripciones o frases del tipo «sin futuro» / «será reemplazado por la IA».'
@@ -123,13 +135,15 @@ const MISSING_LABEL = {
   exercise: 'el ejercicio en español y en inglés', review: 'quién hizo la revisión de dominio y su fecha', verification: 'quién verificó la oferta y la fecha',
   duration: 'la duración (minutos o texto)', price: 'si publica precio (SI o NO)', 'price.amount': 'el importe y la moneda', salary: 'si publica salario (SI o NO)',
   'salary.text': 'el salario tal como aparece', tasks: 'al menos una tarea en la hoja «Tareas»', contexts: 'al menos un contexto', sourceKeys: 'al menos una fuente',
+  roleKeys: 'al menos una ruta en la columna «Rutas donde se ofrece»',
   regulated: 'si es una profesión regulada (SI o NO)', 'regulated.note': 'la nota de habilitación en español y en inglés', accessible: 'si la página abre (SI o NO)',
 };
 const sheetOfKind = (kind) => SHEETS.find((s) => s.kind === kind);
 const labelOf = (kind, field) => MISSING_LABEL[field] || sheetOfKind(kind).columns.find((col) => col.path === field)?.es || field;
 
 const EXAMPLE_HOST = /(^|\.)(example\.(com|org|net)|example|test|invalid|localhost)$/i;
-const EXAMPLE_TEXT = /ficticio|ficticia|fictitious|sintetic|synthetic/i;
+// Marcas del archivo de ejemplo y de la semilla sintética (sin tildes). Palabras sueltas como «datos sintéticos» o «ciencia ficción» son contenido legítimo.
+const EXAMPLE_TEXT = /ejemplo ficticio|fictitious example|\[sintetico\]|\[synthetic\]/i;
 
 function validateWorkbook(buffer, { allowExample = false, skillKeys = null, now = new Date() } = {}) {
   const problems = [];
@@ -140,7 +154,7 @@ function validateWorkbook(buffer, { allowExample = false, skillKeys = null, now 
   const noteExample = (sheet, row, values) => {
     for (const { col, value } of values.values()) {
       const all = [value].flat().filter((v) => typeof v === 'string');
-      const isExample = col.kind === 'url' ? all.some((v) => { try { return EXAMPLE_HOST.test(new URL(v).hostname); } catch { return false; } }) : all.some((v) => EXAMPLE_TEXT.test(v.normalize('NFD').replace(/[̀-ͯ]/g, '')));
+      const isExample = col.kind === 'url' ? all.some((v) => { try { return EXAMPLE_HOST.test(new URL(v).hostname.replace(/\.+$/, '')); } catch { return false; } }) : all.some((v) => EXAMPLE_TEXT.test(v.normalize('NFD').replace(/[̀-ͯ]/g, '')));
       if (isExample) { exampleRows.push({ sheet, row, column: col.es }); return; }
     }
   };
@@ -159,6 +173,7 @@ function validateWorkbook(buffer, { allowExample = false, skillKeys = null, now 
         const result = probe(sheet.kind, path, value);
         if (result.error) { add('error', sheet.name, row, col.es, reason(result.error, col)); failed.add(path.split('.')[0]); } else setPath(raw, path, value);
       }
+      for (const field of halfPairs(sheet, values, row, add)) failed.add(field);
       items[sheet.kind].set(keyCell, { row, raw, failed, children: { tasks: [], barriers: [], capabilities: [] } });
     }
   }
@@ -177,6 +192,7 @@ function validateWorkbook(buffer, { allowExample = false, skillKeys = null, now 
         if (result.error) { add('error', sheet.name, row, col.es, reason(result.error, col)); ok = false; } else setPath(entry, path.replace('$self.', ''), value);
       }
       for (const col of sheet.columns.filter((x) => x.required && x.path !== '$parent')) if (!values.has(col.path)) { add('error', sheet.name, row, col.es, 'Falta este dato.'); ok = false; }
+      if (sheet.kind !== 'barriers') halfPairs(sheet, values, row, add); // las barreras son pares obligatorios: ya se exigen arriba
       if (sheet.kind === 'tasks' && entry.aiExposure?.status === 'sourced' && !entry.aiExposure.sourceKey) { add('error', sheet.name, row, 'Fuente de esa afirmación', 'Si elegiste «sourced», escribe la clave de la fuente.'); ok = false; }
       role.children[sheet.kind].push({ row, entry, ok });
     }
@@ -206,8 +222,6 @@ function validateWorkbook(buffer, { allowExample = false, skillKeys = null, now 
         if (item.failed.has(field) || (field === 'tasks' && hasBadChild)) continue;
         add('error', sheet.name, item.row, null, `A «${key}» le falta ${labelOf(kind, missing === 'price.amount' || missing === 'salary.text' || missing === 'regulated.note' ? missing : field)} para poder publicar.`);
       }
-      // El servidor hoy deja publicar un recurso sin rutas, pero luego falla al calcular las rutas de las personas: aquí es obligatorio.
-      if (kind === 'resources' && !result.ok.roleKeys?.length && !item.failed.has('roleKeys')) add('error', sheet.name, item.row, 'Rutas donde se ofrece', `El recurso «${key}» necesita al menos una ruta: sin ella el cálculo de rutas falla.`);
     }
   }
 
@@ -226,7 +240,7 @@ function validateWorkbook(buffer, { allowExample = false, skillKeys = null, now 
   if (items.offers.size > policy.maxOffersTotal) add('error', 'Ofertas', null, null, `Máximo ${policy.maxOffersTotal} ofertas en total.`);
   for (const kind of server.KINDS) if (items[kind].size > server.DRAFT_CAPS[kind]) add('error', sheetOfKind(kind).name, null, null, `Máximo ${server.DRAFT_CAPS[kind]} filas.`);
 
-  if (!allowExample) for (const x of exampleRows) add('error', x.sheet, x.row, x.column, 'Parece contenido de ejemplo o de prueba (dominio de ejemplo o la palabra «ficticio/sintético»). El catálogo real no puede llevarlo.');
+  if (!allowExample) for (const x of exampleRows) add('error', x.sheet, x.row, x.column, 'Parece contenido de ejemplo o de prueba (dirección de ejemplo o la marca «EJEMPLO FICTICIO», «FICTITIOUS EXAMPLE», «[SINTÉTICO]» o «[SYNTHETIC]»). El catálogo real no puede llevarlo.');
 
   // 5) Avisos: no impiden publicar.
   const days = (iso) => Math.floor((Date.parse(now.toISOString().slice(0, 10)) - Date.parse(iso)) / 86400000);

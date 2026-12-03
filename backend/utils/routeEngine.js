@@ -91,7 +91,8 @@ function calculateRoutes({ catalog, map, constraints }) {
       opportunityType: offers.some(offer => offer.status === 'current') ? 'has_current_listings' : 'occupational',
       offers: offers.map(({ offerKey, title, organization, url, market, language, modality, postedAt, checkedAt, salary, verifiedAt, status, synthetic }) =>
         ({ offerKey, title, organization, url, market, language, modality, postedAt, checkedAt, salary, verifiedAt, status, ...(synthetic ? { synthetic: true } : {}) })),
-      resources: catalog.resources.filter(resource => resource.roleKeys.includes(role.roleKey) && gaps.has(resource.linkedSkillKey)).sort((a, b) => compareKey(a.resourceKey, b.resourceKey)),
+      // ES-413: catálogos publicados antes de exigir `roleKeys` pueden traer recursos sin esa lista: no se ofrecen en ninguna ruta y no rompen el cálculo.
+      resources: catalog.resources.filter(resource => (resource.roleKeys || []).includes(role.roleKey) && gaps.has(resource.linkedSkillKey)).sort((a, b) => compareKey(a.resourceKey, b.resourceKey)),
       dimensions: {
         preferenceFit: { status: !constraints.interestContextKeys.length && !constraints.preferredModalities.length ? 'unknown' :
           (!constraints.interestContextKeys.length || contextMatch) && (!constraints.preferredModalities.length || modalityMatch) ? 'matches' : contextMatch || modalityMatch ? 'partial' : 'outside_interests', contextMatch, modalityMatch },

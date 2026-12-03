@@ -214,4 +214,73 @@ test('ES-32 PostgreSQL + HTTP: motor, propiedad, versiones y ciclo de vida', { t
     assert.ok(elapsed < 8000, 'tardó ' + elapsed + ' ms');
     for (const { user } of people) assert.equal(await Constraints.count({ where: { UserId: user.id, status: 'current' } }), 1);
   });
+  await t.test('ES-413: un recurso sin roleKeys no se publica; si ya estaba publicado, las rutas responden 200 sin él', async () => {
+    const fixture = require('../../seeds/routeCatalogSynthetic.cjs').build();
+    const draftId = await catalog.createDraft().then(d => d.id, error => { if (error.draftId) return error.draftId; throw error; });
+    for (const [kind, items] of Object.entries(fixture)) for (const [key, value] of Object.entries(items)) await catalog.upsertItem(draftId, kind, key, value);
+    const { roleKeys, ...orphan } = fixture.resources.rec_comunicacion;
+    for (const value of [orphan, { ...orphan, roleKeys: [] }]) {
+      await catalog.upsertItem(draftId, 'resources', 'rec_comunicacion', value);
+      assert.deepEqual((await catalog.get(draftId)).missing, { 'resources/rec_comunicacion': ['roleKeys'] });
+      await assert.rejects(catalog.publish(draftId, actors.admin.id, { allowSynthetic: true }),
+        error => error.status === 422 && error.code === 'incomplete_catalog' && JSON.stringify(error.missing) === JSON.stringify({ 'resources/rec_comunicacion': ['roleKeys'] }));
+      assert.equal((await catalog.get(draftId)).status, 'draft');
+    }
+    await catalog.upsertItem(draftId, 'resources', 'rec_comunicacion', { ...orphan, roleKeys });
+    await catalog.publish(draftId, actors.admin.id, { allowSynthetic: true });
+
+    const user = await User.create({ name: 'Synthetic legacy', email: 'legacy@example.invalid', password: randomBytes(32).toString('hex'), role: 'user', active: true });
+    const token = issueToken(user);
+    assert.equal((await http('/constraints', { method: 'PUT', token, body: constraintBody() })).status, 201);
+    const before = await http('', { token });
+    assert.equal(before.status, 200); assert.ok(before.data.routes.length > 0);
+
+    // Catálogo «heredado»: se publicó cuando el servidor no exigía roleKeys. Se altera la fila directamente, como quedaría en una base existente.
+    const RouteCatalogItem = require('../../RouteCatalogItem');
+    for (const row of await RouteCatalogItem.findAll({ where: { catalogId: draftId, kind: 'resources' } })) {
+      const { roleKeys: _removed, ...data } = row.data;
+      await row.update({ data });
+    }
+    const after = await http('', { token });
+    assert.equal(after.status, 200, JSON.stringify(after.data));
+    assert.deepEqual(after.data.routes.map(r => r.roleKey), before.data.routes.map(r => r.roleKey));
+    assert.ok(after.data.routes.every(r => r.resources.length === 0));
+    const route = after.data.routes[0];
+    assert.equal((await http('/choices', { method: 'POST', token, body: { roleKey: route.roleKey, slot: route.slot, decision: 'accepted', basisHash: after.data.basisHash, requestId: randomUUID() } })).status, 201);
+  });
+  await t.test('ES-413: no se publica una mezcla de contenido de prueba y real, con o sin permiso de sintético; todo real y todo de prueba siguen como antes', async () => {
+    const fixture = require('../../seeds/routeCatalogSynthetic.cjs').build();
+    const RouteCatalog = require('../../RouteCatalog');
+    const publishedVersion = async () => (await RouteCatalog.findOne({ where: { status: 'published' } })).version;
+    const draftId = await catalog.createDraft().then(d => d.id, error => { if (error.draftId) return error.draftId; throw error; });
+    const clear = async () => { for (const [kind, items] of Object.entries((await catalog.get(draftId)).items)) for (const item of items) await catalog.removeItem(draftId, kind, item.itemKey); };
+    const load = async (isSynthetic) => { for (const [kind, items] of Object.entries(fixture)) for (const [key, value] of Object.entries(items)) { const { synthetic: _flag, ...data } = value; await catalog.upsertItem(draftId, kind, key, isSynthetic(kind, key) ? { ...data, synthetic: true } : data); } };
+    const before = await publishedVersion();
+    const mixes = {
+      'un solo elemento real entre los de prueba': (kind, key) => !(kind === 'resources' && key === 'rec_comunicacion'),
+      'un solo elemento de prueba entre los reales': (kind, key) => kind === 'resources' && key === 'rec_comunicacion',
+      'una clase entera real y el resto de prueba': (kind) => kind !== 'roles',
+    };
+    for (const [what, isSynthetic] of Object.entries(mixes)) {
+      await clear(); await load(isSynthetic);
+      assert.deepEqual((await catalog.get(draftId)).missing, {}, what);
+      for (const allowSynthetic of [true, false]) {
+        await assert.rejects(catalog.publish(draftId, actors.admin.id, { allowSynthetic }), error => error.status === 422 && error.code === 'synthetic_content_not_allowed' && /mezcla/.test(error.message) && /mixes/.test(error.message), `${what}, allowSynthetic=${allowSynthetic}`);
+      }
+      assert.equal((await catalog.get(draftId)).status, 'draft', what);
+      assert.equal(await publishedVersion(), before, 'la versión vigente no cambia');
+    }
+    // `synthetic: false` explícito cuenta como real.
+    await clear(); await load(() => false);
+    const first = (await catalog.get(draftId)).items.contexts[0]; const { itemKey, updatedAt: _at, ...context } = first;
+    await catalog.upsertItem(draftId, 'contexts', itemKey, { ...context, synthetic: false });
+    await catalog.publish(draftId, actors.admin.id, { allowSynthetic: false });
+    assert.equal((await catalog.get(draftId)).status, 'published');
+    // Todo de prueba: sin permiso se rechaza (mensaje de siempre, no el de mezcla) y con permiso se publica.
+    const next = (await catalog.createDraft()).id;
+    for (const [kind, items] of Object.entries(fixture)) for (const [key, value] of Object.entries(items)) await catalog.upsertItem(next, kind, key, value);
+    await assert.rejects(catalog.publish(next, actors.admin.id, { allowSynthetic: false }), error => error.code === 'synthetic_content_not_allowed' && !/mezcla/.test(error.message));
+    await catalog.publish(next, actors.admin.id, { allowSynthetic: true });
+    assert.equal((await catalog.get(next)).status, 'published');
+  });
 });

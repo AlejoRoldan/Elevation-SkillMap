@@ -13,7 +13,8 @@ const KEY_HELP = 'Nombre corto que TÚ inventas para esta fila: minúsculas, nú
 const key = (es, en, extra = {}) => c('$key', es, en, KEY_HELP, { required: true, ...extra });
 const text = (max) => `Texto de 1 a ${max} caracteres.`;
 const noPercent = ' No se admiten porcentajes (70 %) ni frases como «sin futuro» o «será reemplazado por la IA».';
-const pair = (base, es, en, max, extra = {}) => ['es', 'en'].map((lang) => c(`${base}.${lang}`, `${es} (${lang === 'es' ? 'español' : 'inglés'})`, `${en} (${lang === 'es' ? 'Spanish' : 'English'})`, text(max) + noPercent, extra));
+const BOTH = ' Si llenas un idioma, llena también el otro.';
+const pair = (base, es, en, max, extra = {}) => ['es', 'en'].map((lang) => c(`${base}.${lang}`, `${es} (${lang === 'es' ? 'español' : 'inglés'})`, `${en} (${lang === 'es' ? 'Spanish' : 'English'})`, text(max) + noPercent + (extra.required ? '' : BOTH), { ...extra, pairWith: `${base}.${lang === 'es' ? 'en' : 'es'}` }));
 const URL_HELP = 'Dirección completa que empieza por https:// (máximo 500 caracteres). El sistema NO la abre ni la comprueba: la persona que la anota debe haberla visto.';
 const DATE_HELP = 'Fecha AAAA-MM-DD (por ejemplo 2026-11-27). No puede ser futura. Escribe solo fechas de consultas o revisiones que una persona haya hecho de verdad.';
 const COUNTRY_HELP = 'Código de país de dos letras MAYÚSCULAS (CO, DK, ES…).';
@@ -128,7 +129,7 @@ const SHEETS = [
       c('price.currency', 'Moneda', 'Currency', 'Tres letras MAYÚSCULAS (COP, DKK, USD). Obligatoria si pusiste SI.', { requiredWhen: 'price.published' }),
       c('linkedSkillKey', 'Capacidad que cubre', 'Linked skill', 'Clave del catálogo de habilidades publicado.', { required: true }),
       ...pair('exercise', 'Ejercicio que mostrará lo aprendido', 'Exercise showing learning', 300, { required: true }),
-      list('roleKeys', 'Rutas donde se ofrece', 'Routes where it is offered', 'Claves de la hoja «Rutas», separadas por ; (de 1 a 12). OBLIGATORIO: un recurso sin ruta provoca hoy un error al calcular las rutas.', { required: true }),
+      list('roleKeys', 'Rutas donde se ofrece', 'Routes where it is offered', 'Claves de la hoja «Rutas», separadas por ; (de 1 a 12).', { required: true }),
       c('sourceKey', 'Fuente del recurso (opcional)', 'Resource source (optional)', 'Clave de la hoja «Fuentes».'),
     ],
   },

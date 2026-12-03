@@ -226,6 +226,7 @@ function missingFor(kind, item) {
     need(both(item.purpose), 'purpose'); need(both(item.exercise), 'exercise');
     need(item.duration && (item.duration.minutes || item.duration.text), 'duration');
     need(item.price?.published !== undefined, 'price');
+    need(item.roleKeys?.length, 'roleKeys'); // ES-413: el cálculo de rutas usa esta lista; un recurso sin rutas no se muestra en ninguna
     if (item.price?.published) need(item.price.amount !== undefined && item.price.currency, 'price.amount');
   }
   return m;
@@ -374,6 +375,12 @@ async function publish(id, adminId, { policy = defaultPolicy, allowSynthetic = p
     for (const kind of KINDS) for (const [key, data] of byKind[kind]) { const m = missingFor(kind, data); if (m.length) missing[`${kind}/${key}`] = m; }
     for (const [k, v] of Object.entries(crossRefs(byKind, policy))) missing[k] = [...(missing[k] || []), ...v];
     if (Object.keys(missing).length) throw new CatalogError(422, 'incomplete_catalog', 'Faltan datos obligatorios para publicar.', 'Required data is missing to publish.', { missing });
+    // ES-413: nunca se publica una mezcla de contenido de prueba y real (el borrador copia el publicado), aunque el entorno admita sintético.
+    // Solo ve la marca `synthetic`: un elemento de prueba editado la conserva y uno sin marca no se detecta.
+    const flagged = items.filter((i) => i.data.synthetic === true).length;
+    if (flagged && flagged !== items.length) {
+      throw new CatalogError(422, 'synthetic_content_not_allowed', 'El catálogo mezcla contenido de prueba y contenido real: quita los elementos de prueba antes de publicar.', 'The catalog mixes test content and real content: remove the test items before publishing.');
+    }
     if (!allowSynthetic && items.some((i) => i.data.synthetic)) {
       throw new CatalogError(422, 'synthetic_content_not_allowed', 'El catálogo contiene contenido sintético de prueba.', 'The catalog contains synthetic test content.');
     }
