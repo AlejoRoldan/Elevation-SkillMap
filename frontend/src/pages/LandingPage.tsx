@@ -8,6 +8,8 @@ import { useLandingContent } from '../content/useLandingContent'
 // «Pruébalo con una escena», los pasos y el hueco de fotografía van en su bloque; mientras llega, un marco con la misma altura evita que el contenido de abajo salte.
 const PortadaBody = lazy(() => import('../components/portada/PortadaBody'))
 const LandingTail = lazy(() => import('../components/landing/LandingTail'))
+// ES-419: portada v7 detrás de una bandera APAGADA por defecto. Con la bandera apagada el bloque de la v7 ni se genera y la portada de siempre no cambia.
+const LandingV7 = import.meta.env.VITE_ENABLE_LANDING_V7 === 'true' ? lazy(() => import('../components/portada-v7/LandingV7')) : null
 
 /** ES-155 (tramo C): la portada pasa a Cartografía dentro del marco público (cabecera, idioma, un solo main, pie). Reemplaza el héroe, el ejemplo y el recorrido de ES-61…74;
  *  los planes, la confianza y las preguntas, el proyecto, el acceso y el cierre SE CONSERVAN debajo (mismo contenido del CMS `landing.*`, con los colores del sistema). */
@@ -15,6 +17,7 @@ export function LandingPage() {
   const { lang, t } = useLanguage()
   const landing = useLandingContent(lang)
   const text = landing.text
+  if (LandingV7) return <Suspense fallback={null}><LandingV7 text={text} /></Suspense>
   return (
     <PublicFrame migrated>
       <Hero text={text} />

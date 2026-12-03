@@ -79,7 +79,7 @@ export type FrameProps = {
   /** ES-321: en la disposición móvil (≤ 900 px) el DOM sigue el orden visual (marca → menú → preferencias → navegación) para que Tab no suba; en escritorio, el de siempre. */
   mobileOrder?: boolean
   /** ES-359 (PR3): en ≤ 900 px el encabezado es una fila de 56 px (marca + «☰ Menú») y la navegación, las preferencias y «Cerrar sesión» viven en el cajón. */
-  drawer?: { groups: DrawerGroup[]; name: string; roleLabel: string; legacyTheme?: boolean; extra?: NavDrawerProps['extra'] }
+  drawer?: { groups: DrawerGroup[]; name: string; roleLabel: string; legacyTheme?: boolean; extra?: NavDrawerProps['extra']; /** ES-419: menú público (sin cuenta): sin nombre ni «Cerrar sesión». */ guest?: boolean }
   /** ES-359 (PR2): con barra lateral por grupos en escritorio (≥ 901 px): el encabezado deja de repetir los enlaces y la barra mide 14,5 rem. */
   sidebarWide?: boolean
 }
@@ -115,7 +115,7 @@ export function Frame({ brand, brandLabel, brandTo = '/', nav, account, preferen
           {narrow && nav}</>}
         </header>
       )}
-      {compact && drawer && <NavDrawer open={drawerShown} onClose={() => setDrawerOpen(false)} opener={drawerOpener} groups={drawer.groups} name={drawer.name} roleLabel={drawer.roleLabel} legacyTheme={drawer.legacyTheme} extra={drawer.extra} />}
+      {compact && drawer && <NavDrawer open={drawerShown} onClose={() => setDrawerOpen(false)} opener={drawerOpener} groups={drawer.groups} name={drawer.name} roleLabel={drawer.roleLabel} legacyTheme={drawer.legacyTheme} guest={drawer.guest} extra={drawer.extra} />}
       <div className={sidebar ? `cg-body cg-body--side${sidebarWide ? ' cg-body--wideside' : ''}` : 'cg-body'}>
         {sidebar}
         <main id="main" ref={main} tabIndex={-1} className={`cg-main ${mainClassName}`.trim()}>{children}</main>

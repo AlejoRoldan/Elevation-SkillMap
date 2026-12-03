@@ -14,6 +14,10 @@ ENV VITE_ENABLE_PILOT_FEEDBACK_LIVE=$VITE_ENABLE_PILOT_FEEDBACK_LIVE
 ARG VITE_ENABLE_CAREER_PREVIEW
 ENV VITE_ENABLE_CAREER_PREVIEW=$VITE_ENABLE_CAREER_PREVIEW
 
+# ES-419: portada v7. Vacía = apagada (portada de siempre). No encender en el entorno del piloto hasta que estén sus secciones (tickets D–F).
+ARG VITE_ENABLE_LANDING_V7
+ENV VITE_ENABLE_LANDING_V7=$VITE_ENABLE_LANDING_V7
+
 COPY . .
 
 RUN rm -f backend/.env backend/package-lock.json

@@ -22,11 +22,13 @@ export type NavDrawerProps = {
   name: string; roleLabel: string
   /** Pantalla heredada (solo tema claro): el selector de tema queda con aria-disabled. */
   legacyTheme?: boolean
+  /** ES-419: menú de la portada pública (nadie ha entrado): sin nombre ni rol y sin «Cerrar sesión». */
+  guest?: boolean
 }
 
 const LOCK = 'cg-scroll-lock'
 
-export function NavDrawer({ open, onClose, opener, groups, extra, name, roleLabel, legacyTheme = false }: NavDrawerProps) {
+export function NavDrawer({ open, onClose, opener, groups, extra, name, roleLabel, legacyTheme = false, guest = false }: NavDrawerProps) {
   const { c } = useShellCopy(); const { leave, leaving } = useSignOut()
   const ref = useRef<HTMLDialogElement>(null); const titleId = useId(); const prefsId = useId()
   useEffect(() => {
@@ -56,7 +58,7 @@ export function NavDrawer({ open, onClose, opener, groups, extra, name, roleLabe
     <dialog ref={ref} className="cg-drawer" aria-labelledby={titleId} onClick={onClick} onCancel={event => { event.preventDefault(); onClose() }}>
       {open && <div className="cg-drawer__panel">
         <div className="cg-drawer__head">
-          <div><h2 className="cg-drawer__title" id={titleId}>{c.menu}</h2><p className="cg-drawer__who"><strong>{name}</strong> · {roleLabel}</p></div>
+          <div><h2 className="cg-drawer__title" id={titleId}>{c.menu}</h2>{!guest && <p className="cg-drawer__who"><strong>{name}</strong> · {roleLabel}</p>}</div>
           <button type="button" className="cg-btn cg-btn--ghost" onClick={onClose}>{c.close}</button>
         </div>
         <div className="cg-drawer__body">
@@ -75,7 +77,7 @@ export function NavDrawer({ open, onClose, opener, groups, extra, name, roleLabe
             <div className="cg-usermenu__pref"><span>{c.theme}</span><ThemeSwitch legacy={legacyTheme} /></div>
           </div>
         </div>
-        <div className="cg-drawer__foot"><button type="button" className="cg-btn cg-btn--danger" onClick={() => void leave()} disabled={leaving} aria-busy={leaving}>{leaving ? c.signingOut : c.signOut}</button></div>
+        {!guest && <div className="cg-drawer__foot"><button type="button" className="cg-btn cg-btn--danger" onClick={() => void leave()} disabled={leaving} aria-busy={leaving}>{leaving ? c.signingOut : c.signOut}</button></div>}
       </div>}
     </dialog>
   )

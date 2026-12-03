@@ -80,7 +80,8 @@ test('ES-155 C: la pieza de ejemplo no hace red ni guarda nada; la portada no us
 test('ES-155 C E282-1: el cuerpo y lo conservado comparten un solo límite de Suspense; el estado del catálogo de planes no se encoge; el salto al ancla espera al catálogo', () => {
   const page = read('../src/pages/LandingPage.tsx')
   assert.match(page, /<Suspense fallback=\{<div className="pt-try-skel" aria-hidden="true" \/>\}>\s*<PortadaBody text=\{text\} \/>\s*<LandingTail /)
-  assert.ok(!/<Suspense fallback=\{null\}>/.test(page), 'sin un segundo límite que deje llegar el bloque de abajo antes')
+  // ES-419: la rama de la v7 (bandera) es un return aparte con su propio límite; aserción conservada sobre la portada de siempre
+  assert.ok(!/<Suspense fallback=\{null\}>/.test(page.replace(/\n\s*if \(LandingV7\) return [^\n]*/, '')), 'sin un segundo límite que deje llegar el bloque de abajo antes')
   // ES-360: ya no hay catálogo de planes en la portada ni página /pricing (se retiraron pricing.css, LandingPlans y PlanCards); se conserva el límite único de Suspense y el salto al ancla
   const hook = read('../src/components/portada/useScrollToHash.ts')
   assert.ok(hook.includes('.pp-skel') && hook.includes('MutationObserver') && hook.includes('SETTLE_LIMIT_MS'))

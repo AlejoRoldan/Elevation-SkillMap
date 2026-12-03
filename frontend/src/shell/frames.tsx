@@ -29,10 +29,11 @@ const drawerGroups = (groups: NavGroup[], menu: NavItem[], c: ShellCopy, fallbac
 ]
 
 /** Público: marca, «Cómo funciona», «Privacidad», «Entrar» y «Crear cuenta». */
-export function PublicFrame({ children, migrated = false }: { children: ReactNode; migrated?: boolean }) {
+export function PublicFrame({ children, migrated = false, mobileMenu = false }: { children: ReactNode; migrated?: boolean; /** ES-419 (portada v7): en ≤ 900 px la navegación pública va en el cajón del marco. */ mobileMenu?: boolean }) {
   const { c } = useShellCopy()
   return (
     <Frame
+      drawer={mobileMenu ? { groups: [{ title: null, items: [...PUBLIC_NAV, { to: '/login?mode=register', label: 'signUp' }] }], name: '', roleLabel: '', guest: true } : undefined}
       nav={<nav className="cg-nav cg-nav--grid" aria-label={c.how}>{PUBLIC_NAV.map(item => <NavLink key={item.label} to={item.to}>{c[item.label]}</NavLink>)}<NavLink className="cg-btn" to="/login?mode=register">{c.signUp}</NavLink></nav>}
       theme={migrated ? 'system' : 'light'}
     >{children}</Frame>
