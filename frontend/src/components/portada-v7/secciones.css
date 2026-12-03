@@ -1,0 +1,15 @@
+/* ES-425: base común de las secciones de la v7 (dentro de .v7; usa los colores --v7-* que define landing-v7.css). */
+.v7 .v7-sec { min-width: 0; }
+.v7 .v7-sec h2 { margin: 0 0 0.8rem; font: 400 clamp(1.9rem, 4vw, 3rem)/1.1 var(--v7-font-display); letter-spacing: -0.01em; text-transform: none; color: var(--v7-ink); }
+.v7 .v7-sec h3 { margin: 0 0 0.4rem; font: 600 1.15rem var(--v7-font-body); text-transform: none; letter-spacing: 0; color: var(--v7-ink); }
+.v7 .v7-sec p, .v7 .v7-sec li, .v7 .v7-sec summary { color: var(--v7-ink); font-size: 1.02rem; }
+.v7 .v7-tag { margin: 0 0 0.4rem; font: 600 0.85rem var(--v7-font-body); color: var(--v7-ind); }
+.v7 .v7-card { padding: 1.2rem 1.3rem; border: 1px solid var(--v7-line); border-radius: 1.25rem; background: var(--v7-card); }
+.v7 .v7-badge { display: inline-block; padding: 0.15rem 0.7rem; border: 1px solid var(--v7-ind); border-radius: 999px; font: 600 0.8rem var(--v7-font-body); color: var(--v7-ind); white-space: nowrap; }
+.v7 .v7-badge--soon { border-style: dashed; border-color: var(--v7-muted); color: var(--v7-muted); }
+.v7 .v7-notice { color: var(--v7-muted); font-size: 0.95rem; }
+.v7 .v7-sec a:not(.v7-btn) { color: var(--v7-ind); text-decoration: underline; }
+.v7 .v7-sec summary { min-height: var(--cg-touch); display: list-item; padding: 0.6rem 0; cursor: pointer; font-weight: 600; }
+.v7 .v7-sec summary:focus-visible, .v7 .v7-sec a:focus-visible { outline: var(--cg-focus) solid var(--v7-ind2); outline-offset: 3px; }
+.v7 .v7-btn--ghost { background: transparent; color: var(--v7-ind); }
+.v7 .v7-actions { display: flex; flex-wrap: wrap; gap: 0.8rem; margin: 1.2rem 0; }

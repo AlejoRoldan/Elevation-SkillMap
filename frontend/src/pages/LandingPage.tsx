@@ -17,7 +17,7 @@ export function LandingPage() {
   const { lang, t } = useLanguage()
   const landing = useLandingContent(lang)
   const text = landing.text
-  if (LandingV7) return <Suspense fallback={null}><LandingV7 text={text} /></Suspense>
+  if (LandingV7) return <Suspense fallback={null}><LandingV7 lang={lang} values={landing.values} /></Suspense>
   return (
     <PublicFrame migrated>
       <Hero text={text} />

@@ -1,0 +1,22 @@
+/* ES-424: «Qué hacemos». Todo limitado a .v7; los colores salen de las variables --v7-* de landing-v7.css. */
+/* Base propia de los párrafos (ES-423 quitó «.v7 p»). `:where` no suma especificidad: las reglas de abajo la ajustan. */
+.v7 .v7-que :where(p) { max-width: none; margin: 0; color: var(--v7-ink); font-size: 1.1rem; line-height: 1.55; }
+.v7 .v7-tag { display: flex; align-items: center; gap: 0.6rem; margin: 0 0 0.9rem; font: 600 0.8125rem var(--v7-font-body); letter-spacing: 0.14em; text-transform: uppercase; color: var(--v7-muted); }
+.v7 .v7-tag::before { content: ''; flex: none; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: linear-gradient(135deg, var(--v7-gold), var(--v7-coral)); }
+.v7 .v7-que h2, .v7 .v7-demo h2 { margin: 0 0 1.4rem; font: 400 clamp(2.1rem, 4.6vw, 3.5rem)/1.05 var(--v7-font-display); text-transform: none; letter-spacing: 0; color: var(--v7-ink); }
+.v7 .v7-que h3 { margin: 0 0 0.5rem; font: 400 1.6rem/1.2 var(--v7-font-display); text-transform: none; letter-spacing: 0; color: var(--v7-ink); }
+.v7 .v7-glance { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; }
+.v7 .v7-gl { padding: clamp(1.3rem, 2.6vw, 2rem); border: 1px solid var(--v7-line); border-radius: 1.5rem; background: var(--v7-card); box-shadow: var(--v7-shadow); }
+.v7 .v7-gl p { margin: 0; font-size: 1.1rem; }
+.v7 .v7-gl__ic { box-sizing: border-box; width: 3.2rem; height: 3.2rem; margin-bottom: 0.9rem; padding: 0.7rem; border-radius: 1rem; color: #fff; background: linear-gradient(135deg, #3a3796, #6a3fd0); }
+.v7 .v7-gl:nth-child(2) .v7-gl__ic { background: linear-gradient(135deg, #0e6b63, #12806f); }
+.v7 .v7-gl:nth-child(3) .v7-gl__ic { background: linear-gradient(135deg, #c4304f, #a85a12); }
+.v7 .v7-notis { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 1.1rem; margin-top: 1.1rem; align-items: start; }
+.v7 .v7-not, .v7 .v7-risk { padding: 1.3rem 1.5rem; border: 1px solid var(--v7-line); border-radius: 1.25rem; background: var(--v7-card); }
+.v7 .v7-risk { background: var(--v7-soft-coral); }
+.v7 .v7-que .v7-not h3, .v7 .v7-que .v7-risk h3 { font-size: 1.2rem; }
+.v7 .v7-not ul { margin: 0; padding: 0; list-style: none; }
+.v7 .v7-not li { position: relative; padding: 0.6rem 0 0.6rem 2rem; border-bottom: 1px solid var(--v7-line); font-size: 1.05rem; color: var(--v7-ink); }
+.v7 .v7-not li::before { content: ''; position: absolute; left: 0.3rem; top: 1.05rem; width: 0.8rem; height: 0.8rem; box-sizing: border-box; border: 2px solid var(--v7-teal); border-radius: 50%; }
+.v7 .v7-risk p { margin: 0; font-size: 1.05rem; }
+@media (max-width: 900px) { .v7 .v7-glance, .v7 .v7-notis { grid-template-columns: minmax(0, 1fr); } }

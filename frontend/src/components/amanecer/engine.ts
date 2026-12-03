@@ -34,7 +34,7 @@ export type Scene = {
   stats: () => { frames: number; scheduled: boolean }
 }
 
-export function createScene(canvas: HTMLCanvasElement, options: { stage: Stage; paused: boolean; reducedMotion: boolean }): Scene | null {
+export function createScene(canvas: HTMLCanvasElement, options: { stage: Stage; paused: boolean; reducedMotion: boolean; plain?: boolean }): Scene | null {
   const ctx = canvas.getContext('2d')
   if (!ctx) return null
   let paused = options.paused
@@ -148,9 +148,9 @@ export function createScene(canvas: HTMLCanvasElement, options: { stage: Stage; 
       g2.setLineDash([0.5 * d, 9 * d]); g2.lineDashOffset = -t * 22 * d; g2.strokeStyle = c.trail; g2.lineWidth = 3.6 * d; g2.stroke(); g2.restore()
     }
     // tú estás aquí
-    const mx = YOU[0] * W, my = YOU[1] * H * sy, pulse = still ? 0.5 : (t * 0.7) % 1
+    if (!options.plain) { const mx = YOU[0] * W, my = YOU[1] * H * sy, pulse = still ? 0.5 : (t * 0.7) % 1
     g2.fillStyle = c.mark; g2.globalAlpha = 0.4 * (1 - pulse); g2.beginPath(); g2.arc(mx, my, (10 + pulse * 28) * d, 0, 7); g2.fill(); g2.globalAlpha = 1
-    g2.beginPath(); g2.arc(mx, my, 9 * d, 0, 7); g2.fillStyle = c.mark; g2.fill(); g2.lineWidth = 3.5 * d; g2.strokeStyle = c.markRing; g2.stroke()
+    g2.beginPath(); g2.arc(mx, my, 9 * d, 0, 7); g2.fillStyle = c.mark; g2.fill(); g2.lineWidth = 3.5 * d; g2.strokeStyle = c.markRing; g2.stroke() }
     // bandera: tu siguiente paso
     if (flag > 0.02 && dense.length) {
       const [fx, fy] = dense[NEXT_STEP_KEY * 12], fh = 50 * d * flag, wave = still ? 0 : Math.sin(t * 3.2) * 3 * d
@@ -199,7 +199,7 @@ export function createScene(canvas: HTMLCanvasElement, options: { stage: Stage; 
     refresh()
   }
 
-  const setTargets = (stage: Stage) => { const s = STAGES[stage]; lightTarget = s.light; reachTarget = s.reach; trailTarget = s.trail; flagTarget = s.flag }
+  const setTargets = (stage: Stage) => { const s = STAGES[stage]; lightTarget = s.light; reachTarget = options.plain ? 0 : s.reach; trailTarget = options.plain ? 0 : s.trail; flagTarget = options.plain ? 0 : s.flag } // ES-424: `plain` = solo terreno y luz
   const onVisibility = () => { hidden = document.hidden; if (hidden) { cancelAnimationFrame(raf); raf = 0 } else refresh() }
   const onMove = (event: PointerEvent) => { if (reduced || paused) return; const box = canvas.getBoundingClientRect(); pointerTarget = (event.clientX - box.left) / box.width - 0.5; refresh() }
   const onLeave = () => { pointerTarget = 0; refresh() }

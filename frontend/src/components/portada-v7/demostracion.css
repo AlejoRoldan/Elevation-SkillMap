@@ -1,0 +1,53 @@
+/* ES-424: «Míralo funcionar». Todo limitado a .v7; los colores salen de las variables --v7-* de landing-v7.css. El título y .v7-tag están en que-hacemos.css. */
+.v7 .v7-demo :where(p) { max-width: none; margin: 0; color: var(--v7-ink); line-height: 1.55; }
+.v7 .v7-demo__lead { max-width: 40rem; margin: 0 0 1.4rem; color: var(--v7-muted); font-size: 1.2rem; }
+.v7 .v7-demo__box { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); overflow: hidden; border: 1px solid var(--v7-line); border-radius: 1.25rem; background: var(--v7-card); box-shadow: var(--v7-shadow); }
+.v7 .v7-steps { display: grid; align-content: start; gap: 0.3rem; margin: 0; padding: 0.6rem; list-style: none; border-right: 1px solid var(--v7-line); }
+.v7 .v7-step { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); gap: 0.2rem 0.8rem; width: 100%; min-height: var(--cg-touch); padding: 0.9rem 1rem; border: 0; border-radius: 1rem; background: none; color: var(--v7-ink); font: inherit; text-align: left; cursor: pointer; }
+.v7 .v7-step:hover, .v7 .v7-step[aria-current='step'] { background: var(--v7-soft-ind); }
+.v7 .v7-step__n { display: grid; place-items: center; box-sizing: border-box; width: 2.4rem; height: 2.4rem; border: 2px solid var(--v7-ind); border-radius: 50%; font: 600 1rem var(--v7-font-body); }
+.v7 .v7-step[aria-current='step'] .v7-step__n { background: var(--v7-ind); color: var(--v7-on-ind); }
+.v7 .v7-step b { align-self: center; font: 400 1.25rem var(--v7-font-display); overflow-wrap: anywhere; }
+.v7 .v7-step__d { grid-column: 2; display: none; font-size: 1rem; color: var(--v7-ink); }
+.v7 .v7-step[aria-current='step'] .v7-step__d { display: block; }
+.v7 .v7-stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-content: start; min-width: 0; padding: clamp(1rem, 2.4vw, 1.8rem); }
+.v7 .v7-map { position: relative; aspect-ratio: 420 / 240; overflow: hidden; border-radius: 1.25rem; background: var(--v7-soft-ind); }
+.v7 .v7-map .sc-scene { --sy: 1; position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; max-height: none; }
+.v7 .v7-cap { position: absolute; display: grid; place-items: center; transform: translate(-50%, -50%); pointer-events: none; }
+.v7 .v7-cap i { box-sizing: border-box; width: 1.1rem; height: 1.1rem; border: 2px dashed #fff; border-radius: 50%; background: rgba(20, 23, 61, 0.35); }
+.v7 .v7-cap em { position: absolute; top: 1.4rem; padding: 0.1rem 0.6rem; border-radius: 999px; background: var(--v7-card); color: var(--v7-ink); font: 600 0.8125rem var(--v7-font-body); white-space: nowrap; }
+.v7 .v7-map--rise .v7-cap--main i { border: 3px solid #fff; background: var(--v7-gold); box-shadow: 0 0 22px var(--v7-gold); }
+.v7 .v7-stage__card { display: grid; gap: 1rem; min-width: 0; }
+.v7 .v7-stage__card p { margin: 0; font-size: 1.05rem; }
+.v7 .v7-q { display: grid; gap: 0.7rem; padding: 1.1rem 1.3rem; border: 1px solid var(--v7-line); border-radius: 1.25rem; background: var(--v7-card); }
+.v7 .v7-q blockquote { margin: 0; padding-left: 1rem; border-left: 4px solid var(--v7-coral); font: italic 1.2rem/1.55 var(--v7-font-voice); }
+.v7 .v7-q mark { background: var(--v7-soft-gold); color: inherit; }
+.v7 .v7-stage__card .v7-q__tag { font: 600 0.8125rem var(--v7-font-body); letter-spacing: 0.1em; text-transform: uppercase; color: var(--v7-muted); }
+.v7 .v7-badge { display: inline-block; padding: 0.1rem 0.7rem; border-radius: 999px; background: var(--v7-soft-gold); color: var(--v7-ink); font: 600 0.8125rem var(--v7-font-body); letter-spacing: 0; text-transform: none; }
+.v7 .v7-res { padding: 0.9rem 1.1rem; border-left: 6px solid var(--v7-ind2); border-radius: 1rem; background: var(--v7-soft-ind); }
+.v7 .v7-res--no { border-left-color: var(--v7-gold); background: var(--v7-soft-gold); }
+.v7 .v7-legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; font-size: 0.95rem; color: var(--v7-ink); }
+.v7 .v7-legend i { display: inline-block; box-sizing: border-box; width: 0.9rem; height: 0.9rem; margin-right: 0.4rem; border: 2px dashed var(--v7-ind); border-radius: 50%; vertical-align: -2px; }
+.v7 .v7-legend i.v7-legend__fill { border-style: solid; border-color: var(--v7-gold); background: var(--v7-gold); }
+.v7 .v7-note { padding: 0.8rem 1.1rem; border-radius: 1rem; background: var(--v7-soft-gold); }
+.v7 .v7-stage__card .v7-small { font-size: 0.9rem; color: var(--v7-muted); }
+.v7 .v7-ctl { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; justify-content: space-between; }
+.v7 .v7-row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+.v7 .v7-count { font: 600 0.85rem var(--v7-font-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--v7-muted); }
+.v7 .v7-pill { display: inline-flex; align-items: center; justify-content: center; min-height: var(--cg-touch); padding: 0.3rem 1.5rem; border: 1.5px solid var(--v7-ind); border-radius: 999px; background: transparent; color: var(--v7-ink); font: 600 1rem var(--v7-font-body); text-align: center; cursor: pointer; }
+.v7 .v7-pill--solid { background: var(--v7-ind); color: var(--v7-on-ind); }
+.v7 .v7-pill[aria-pressed='true'] { box-shadow: 0 0 0 3px var(--v7-gold); }
+.v7 .v7-pill:disabled { opacity: 0.45; cursor: not-allowed; }
+.v7 .v7-pill:focus-visible, .v7 .v7-step:focus-visible { outline: var(--cg-focus) solid var(--v7-ind2); outline-offset: 3px; }
+@media (max-width: 1100px) {
+  .v7 .v7-demo__box { grid-template-columns: minmax(0, 1fr); }
+  .v7 .v7-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); border-right: 0; border-bottom: 1px solid var(--v7-line); }
+  .v7 .v7-step { grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; padding: 0.7rem 0.3rem; text-align: center; }
+  .v7 .v7-step b { font-size: 0.95rem; line-height: 1.15; }
+  .v7 .v7-step .v7-step__d, .v7 .v7-step[aria-current='step'] .v7-step__d { display: none; } /* debe ganar a la regla del paso activo */
+}
+@media (max-width: 600px) {
+  .v7 .v7-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .v7 .v7-pill { flex: 1 1 100%; box-sizing: border-box; }
+  .v7 .v7-ctl .v7-row { flex: 1 1 100%; }
+}
