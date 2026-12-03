@@ -53,3 +53,18 @@
 }
 @media (max-width: 700px) { .v7-gauge b { display: none; } .v7-lbl--here, .v7-lbl--reach { transform: translate(-86%, 1.6rem); } .v7-lbl--reach { transform: translate(-86%, 3.4rem); } .v7-lbl--flag { transform: translate(-30%, -5.4rem); } }
 @media (max-width: 600px) { .v7-actions .v7-btn { flex: 1 1 100%; } .v7-ctrl__label { width: 100%; } .v7-chip { padding: 0 .8rem; } }
+/* ES-439: como el prototipo aprobado, en escritorio el héroe va de borde a borde (también bajo la cabecera flotante) y solo el contenido se alinea en la columna --cg-wrap.
+   Sin 100vw: se quita el tope del cuerpo SOLO en la portada v7 y las demás secciones recuperan el suyo; así la barra de desplazamiento no provoca desborde. */
+@media (min-width: 901px) {
+  .cg.cg-frame:has(.v7) > .cg-header { margin-bottom: -4.2rem; }
+  .cg.cg-frame:has(.v7) > .cg-body { max-width: none; padding-top: 0; }
+  .v7 > [data-slot]:not([data-slot="heroe"], [data-slot="cierre"]) { width: 100%; max-width: var(--cg-wrap); margin-inline: auto; }
+  .v7-hero { margin-inline: -16px; border-radius: 0; min-height: clamp(620px, calc(100svh - 40px), 900px); }
+  .v7-marks::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--v7-veil) 0%, var(--v7-veil) 30%, transparent 58%); }
+  .v7-hero__text { margin: 5.5rem 0 0 max(16px, calc((100% - var(--cg-wrap)) / 2)); padding: 0; background: none; }
+  .v7-herobar { margin: 0 max(16px, calc((100% - var(--cg-wrap)) / 2)) 1.1rem; }
+}
+/* QA-497-01: entre 901 y 1199 px la columna de texto termina antes del rótulo «Tu siguiente paso» (la bandera está al 60 % del ancho). */
+@media (min-width: 901px) and (max-width: 1199px) { .v7-hero__text { max-width: calc(60% - 110px); } }
+/* ES-439: en móvil, «Tu siguiente paso» queda a la izquierda de la barra de niveles y «Tú estás aquí» pasa encima del punto para que el rótulo de abajo no se corte. */
+@media (max-width: 700px) { .v7-lbl--flag { transform: translate(-80%, -5.4rem); } .v7-lbl--here { transform: translate(-92%, -2.4rem); } .v7-lbl--reach { transform: translate(-86%, 1.1rem); } }
