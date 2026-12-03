@@ -22,7 +22,7 @@ test('ES-419: todo selector de la hoja queda limitado a la portada (.v7 o el mar
 test('ES-419: huecos para la escena y las secciones, anclas enlazadas, banderas de profesionales y confianza, un solo h1 y solo textos del catálogo', () => {
   for (const slot of ['heroe', 'escena', 'como-funciona', 'demostracion', 'privacidad', 'disponible', 'profesionales', 'preguntas', 'cierre']) assert.ok(v7.includes(`data-slot="${slot}"`), slot)
   assert.match(v7, /className="v7-viz" data-slot="escena"/); assert.match(v7, /<AmanecerScene /) // ES-423: el hueco ya tiene la escena; el lienzo sigue oculto a lectores (AmanecerScene)
-  assert.ok(v7.includes('id="como-funciona"') && v7.includes("id={trust ? undefined : 'privacidad'}"))
+  assert.ok(v7.includes('id="como-funciona"') && v7.includes('id="privacidad"'))
   assert.match(v7, /professionals && <div data-slot="profesionales"/); assert.match(v7, /trust && <div data-slot="preguntas"/)
   assert.equal((v7.match(/<h1/g) ?? []).length, 1); assert.doesNotMatch(v7, /<canvas|lang === /)
 })

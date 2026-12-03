@@ -69,7 +69,7 @@ test('ES-425: preguntas usan las respuestas v7 de a1 y a2; el cierre solo ofrece
 
 test('ES-425: el contenedor monta cada sección en su hueco y respeta las banderas; nada de texto fuera del catálogo; solo la v7 las importa', () => {
   const box = read(`${DIR}LandingV7.tsx`)
-  assert.match(box, /\{trust && <div id="privacidad"[^\n]*<Privacy text=\{text\} \/>/)
+  assert.match(box, /\n\s*<div id="privacidad"[^\n]*<Privacy text=\{text\} \/>/) // ES-426: la privacidad no depende de ninguna bandera
   assert.match(box, /\{professionals && <div data-slot="profesionales"><Professional text=\{text\} \/>/)
   assert.match(box, /\{trust && <div data-slot="preguntas"><Faq text=\{text\} \/>/)
   for (const tag of ['<Journey text={text} />', '<Today text={text} />', '<Closing text={text} professionals={professionals} />']) assert.ok(box.includes(tag), tag)

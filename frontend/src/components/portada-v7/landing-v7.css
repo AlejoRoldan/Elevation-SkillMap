@@ -24,3 +24,7 @@
 .v7-btn:focus-visible { outline: var(--cg-focus) solid var(--v7-ind2); outline-offset: 3px; }
 @media (max-width: 900px) { .cg.cg-frame:has(.v7) > .cg-header { position: relative; top: 0; border-radius: 1.6rem; } }
 @media (max-width: 600px) { .v7-btn { box-sizing: border-box; width: 100%; } }
+/* ES-426: enlaces legales del pie y área táctil de los enlaces en línea (V7-4). */
+.v7-legal { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1.5rem; margin: 2rem 0 0; font-size: 0.95rem; }
+.v7 .v7-legal a, .v7 .v7-notice a, .v7 .v7-final p a { display: inline-flex; align-items: center; min-height: 44px; }
+.v7 .v7-legal a { color: var(--v7-ind); text-decoration: underline; }
