@@ -10,6 +10,7 @@ import '../evidence/register.ts' // ES-232: catálogo de textos de esta pantalla
 import '../context/register.ts' // ES-232: catálogo de textos de esta pantalla (ya no va en el arranque)
 import './progressCopy.ts' // ES-254: «N de 5», palabras del ánimo y categorías de las recomendaciones (mismos textos que /app/progress)
 import './dashboardCopy.ts' // ES-329: textos de esta pantalla
+import './dashboardEvidence.css'
 import { CARD_HEADING, INITIAL_READS, cardStateOf, failedReads, type Card, type Read, type ReadState } from './dashboardReads.ts' // ES-332: estado de cada lectura (lógica pura, con pruebas)
 import { entriesThisWeek, lastSevenDays, todayKey } from './dashboardWeek.ts' // fechas de la semana y de la tendencia (todas con el mismo día, el de los registros)
 import { useState, useEffect, useRef, useCallback } from 'react'
@@ -73,6 +74,7 @@ export function UserDashboard() {
   const { t, lang } = useLanguage()
   const navigate    = useNavigate()
   const locale      = lang === 'es' ? 'es-CO' : 'en-US'
+  const isParticipant = canEnter(storedRole(), 'participant')
 
   // ── Check-in state ───────────────────────────────────────────────────────
   // E393-1: el registro de hoy se lee desde el primer pintado (antes se ponía en un efecto: la tarjeta «Estado emocional» salía con el formulario de 161 px y se encogía, y «Tu progreso» subía → CLS).
@@ -329,6 +331,15 @@ export function UserDashboard() {
   return (
     <PersonScreen title={t('dash_title')} wide>
       <div className="pc-stack">
+        {isParticipant && (
+          <section className="cg-card pg-card dawn-evidence-start" aria-labelledby="dash-evidence-start">
+            <div>
+              <h2 id="dash-evidence-start">{t('dash_evidence_start_title')}</h2>
+              <p>{t('dash_evidence_start_help')}</p>
+            </div>
+            <Link className="cg-btn" to="/app/evidence/new">{t('evidence.new')}</Link>
+          </section>
+        )}
         <div className="pc-grid">
           <MapAccessCard />
           <CareerEntry />
@@ -477,7 +488,7 @@ export function UserDashboard() {
         {/* ── ENLACES ── */}
         <nav className="pc-links" aria-label={t('dash_title')}>
           {/* ES-372 (O428-1): «/app/onboarding» es de la zona participante (solo rol user); los demás roles no ven un enlace que termina en «sin acceso». */}
-          {canEnter(storedRole(), 'participant') && <Link className="pc-link context-dashboard-link" to="/app/onboarding">{t('context_link')}</Link>}
+          {isParticipant && <Link className="pc-link context-dashboard-link" to="/app/onboarding">{t('context_link')}</Link>}
           <Link className="pc-link evidence-dashboard-link" to="/app/evidence">{t('evidence.title')}</Link>
           <Link className="pc-link" to="/app/compass">{t('compass.title')}</Link>
           <Link className="pc-link" to="/app/route-catalog">{t('catalog.title')}</Link>
