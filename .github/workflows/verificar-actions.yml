@@ -1,0 +1,13 @@
+name: Verificar GitHub Actions
+on:
+  push:
+    branches:
+      - qa/verificar-github-actions
+permissions: {}
+jobs:
+  verificar-runner:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Comprobar que el runner arrancó
+        run: echo 'GitHub Actions operativo'
