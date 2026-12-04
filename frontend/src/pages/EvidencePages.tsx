@@ -80,18 +80,21 @@ export function EvidenceListPage() {
         options={(['all', 'draft', 'confirmed'] as const).map(value => ({ value, label: t(value === 'all' ? 'evidence.filter_all' : 'evidence.' + value) }))} /></div>
       <p role="status" aria-live="polite" className="pg-count">{shown.length === 1 ? t('evidence.filter_count_one') : t('evidence.filter_count').replace('{n}', String(shown.length))}</p>
       {shown.length ? <div className="pg-grid">
-        {shown.map(row => <Card as="article" className={'pg-card' + (row.origin?.needsReview ? ' pg-card-review' : '')} key={row.id}>
-          <h2>{row.payload.title}</h2><Metadata row={row} /><OriginBlock row={row} />
-          <p><strong>{t('evidence.goal')}: </strong>{row.payload.goal || t('evidence.not_indicated')}</p>
-          <p><strong>{t('evidence.delivered')}: </strong>{row.payload.delivered?.text || t('evidence.not_indicated')}</p>
-          <p><strong>{t('evidence.observedEffect')}: </strong>{row.payload.observedEffect ? row.payload.observedEffect.known ? row.payload.observedEffect.claim.text : t('evidence.unknown') : t('evidence.not_indicated')}</p>
-          {row.origin && row.payload.artifactRefs?.[0]?.kind === 'text' && <blockquote className="pg-quote">{row.payload.artifactRefs[0].excerpt}</blockquote>}
-          <div className="pg-actions">
-            <Link className="cg-linkbtn" to={'/app/evidence/' + row.id}>{t('evidence.detail')}</Link>
-            {!row.fromChat && <Link className="cg-btn" aria-label={t('evidence.action_edit') + ': ' + row.payload.title} to={'/app/evidence/' + row.id + '/edit'}>{t('evidence.action_edit')}</Link>}
-            <Button variant="ghost" disabled={busy} aria-label={t('evidence.action_delete') + ': ' + row.payload.title} onClick={() => ask(row.id)}>{t('evidence.action_delete')}</Button>
-          </div>
-        </Card>)}
+        {shown.map(row => {
+          const editLabel = t(row.status === 'draft' ? 'evidence.action_resume' : 'evidence.action_edit')
+          return <Card as="article" className={'pg-card' + (row.origin?.needsReview ? ' pg-card-review' : '')} key={row.id}>
+            <h2>{row.payload.title}</h2><Metadata row={row} /><OriginBlock row={row} />
+            <p><strong>{t('evidence.goal')}: </strong>{row.payload.goal || t('evidence.not_indicated')}</p>
+            <p><strong>{t('evidence.delivered')}: </strong>{row.payload.delivered?.text || t('evidence.not_indicated')}</p>
+            <p><strong>{t('evidence.observedEffect')}: </strong>{row.payload.observedEffect ? row.payload.observedEffect.known ? row.payload.observedEffect.claim.text : t('evidence.unknown') : t('evidence.not_indicated')}</p>
+            {row.origin && row.payload.artifactRefs?.[0]?.kind === 'text' && <blockquote className="pg-quote">{row.payload.artifactRefs[0].excerpt}</blockquote>}
+            <div className="pg-actions">
+              <Link className="cg-linkbtn" to={'/app/evidence/' + row.id}>{t('evidence.detail')}</Link>
+              {!row.fromChat && <Link className="cg-btn" aria-label={editLabel + ': ' + row.payload.title} to={'/app/evidence/' + row.id + '/edit'}>{editLabel}</Link>}
+              <Button variant="ghost" disabled={busy} aria-label={t('evidence.action_delete') + ': ' + row.payload.title} onClick={() => ask(row.id)}>{t('evidence.action_delete')}</Button>
+            </div>
+          </Card>
+        })}
       </div> : <p>{t('evidence.filter_none')} <button type="button" className="cg-linkbtn" onClick={() => { setFilter('all'); setFocusAll(true) }}>{t('evidence.filter_show_all')}</button></p>}</> : <p role="status">{t('evidence.empty')}</p> : <p className="cg-hint" role="status">{t('evidence.loading')}</p>}
     {/* Fuera de la lista: el diálogo sigue montado mientras se recarga tras borrar. */}
     <Dialog open={confirmId !== null} onClose={cancel} title={t('evidence.delete_title')}
@@ -203,16 +206,19 @@ function EvidenceEditor({ token, edit }: { token: string; edit?: EditTarget }) {
       </Banner></div>}
       {phase === 'editing' && <form noValidate onSubmit={event => { event.preventDefault(); review() }}>
         <Card className="pg-card pg-form"><EvidenceFormFields draft={draft} change={change} errors={errors} />
-          <p role="status" className="cg-hint">{dirty ? l('unsaved') : l('privacy')}</p><div className="pg-actions">
-            <Button variant="ghost" onClick={saveDraft}>{l('save')}</Button><Button type="submit">{l('review')}</Button>
+          <p role="status" className="cg-hint">{dirty ? l('unsaved') : l('privacy')}</p>
+          <p id="evidence-save-draft-help" className="cg-hint">{l('save_draft_help')}</p>
+          <div className="pg-actions">
+            <Button variant="ghost" aria-describedby="evidence-save-draft-help" onClick={saveDraft}>{l('save')}</Button>
+            <Button type="submit">{l('review')}</Button>
           </div>
         </Card>
       </form>}
       {phase === 'review' && preview && <Card className="pg-card">
-        <h2 ref={heading} tabIndex={-1}>{l('review')}</h2><p>{l('review_effect')}</p><Banner title={l('warning')} /><EvidenceContent payload={preview} />
+        <h2 ref={heading} tabIndex={-1}>{l('review')}</h2><p id="evidence-confirm-help">{l('review_effect')}</p><Banner title={l('warning')} /><EvidenceContent payload={preview} />
         <CheckField label={l('reviewed')} checked={reviewed} onChange={event => setReviewed(event.target.checked)} />
         <div className="pg-actions"><Button variant="ghost" onClick={() => setPhase('editing')}>{l('edit')}</Button>
-          <Button disabled={!reviewed} onClick={() => { if (reviewed) void write({ body: bodyFor(preview, 'confirmed') }) }}>{l('confirm')}</Button>
+          <Button disabled={!reviewed} aria-describedby="evidence-confirm-help" onClick={() => { if (reviewed) void write({ body: bodyFor(preview, 'confirmed') }) }}>{l('confirm')}</Button>
         </div>
       </Card>}
       {(phase === 'saving' || phase === 'uncertain') && pending && <Card className="pg-card">
@@ -221,7 +227,12 @@ function EvidenceEditor({ token, edit }: { token: string; edit?: EditTarget }) {
       </Card>}
       {phase === 'saved' && saved && <Card className="pg-card">
         <div role="status"><h2 ref={heading} tabIndex={-1}>{l(saved.current && saved.row.status === 'confirmed' ? 'confirmed_saved' : saved.current && saved.row.status === 'draft' ? 'draft_saved' : 'saved_version')}</h2></div>
-        <Metadata row={saved.row} /><EvidenceContent payload={saved.row.payload} /><p><Link className="cg-linkbtn" to={`/app/evidence/${saved.row.id}`}>{l('detail')}</Link></p>
+        {saved.current && <p>{l(saved.row.status === 'draft' ? 'draft_saved_help' : 'confirmed_saved_help')}</p>}
+        <div className="pg-actions">
+          {saved.current && saved.row.status === 'draft' && <Link className="cg-btn" to="/app/evidence">{l('list')}</Link>}
+          <Link className={saved.row.status === 'draft' && saved.current ? 'cg-linkbtn' : 'cg-btn'} to={`/app/evidence/${saved.row.id}`}>{l('detail')}</Link>
+        </div>
+        <Metadata row={saved.row} /><EvidenceContent payload={saved.row.payload} />
       </Card>}
     </div>}
   </EvidenceShell>
