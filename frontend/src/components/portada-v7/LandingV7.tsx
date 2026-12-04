@@ -18,6 +18,7 @@ import { Today } from './Today'
 import { Professional } from './Professional'
 import { Faq } from './Faq'
 import { Closing } from './Closing'
+import './anchos-v7.css' // ES-442: la última, para ganar a las hojas de cada sección
 
 export default function LandingV7({ lang, values }: { lang: LandingLanguage; values: LandingValues | null }) {
   // ES-422: las claves de la v7 viven en landing-content-v7.json (bloque diferido); las compartidas se resuelven como siempre. Los huecos reciben este `text`.

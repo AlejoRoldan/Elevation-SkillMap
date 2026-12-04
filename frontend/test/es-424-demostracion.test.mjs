@@ -11,21 +11,22 @@ const catalog = new Map([...JSON.parse(read('../../shared/landing-content.json')
 const files = ['QueHacemos.tsx', 'Demostracion.tsx', 'demoLogic.ts'].map((f) => [f, read(`../src/components/portada-v7/${f}`)])
 const run = (...actions) => actions.reduce(demoReducer, START)
 
-test('ES-424: no se llega a «Tú decides» sin elegir; «Siguiente» queda bloqueado en la sugerencia', () => {
+test('ES-442: «Tú decides» abre siempre; la sugerencia solo sugiere y «Siguiente» se bloquea en el paso 3 hasta elegir', () => {
   assert.deepEqual(run({ type: 'next' }), { step: 1, decision: null })
-  assert.equal(nextBlocked(run({ type: 'next' })), true)
-  assert.deepEqual(run({ type: 'next' }, { type: 'next' }), { step: 1, decision: null })
-  assert.deepEqual(run({ type: 'go', step: 2 }), { step: 1, decision: null })
+  assert.equal(nextBlocked(run({ type: 'next' })), false)
+  assert.deepEqual(run({ type: 'next' }, { type: 'next' }), { step: 2, decision: null })
+  assert.deepEqual(run({ type: 'go', step: 2 }), { step: 2, decision: null })
+  assert.equal(nextBlocked(run({ type: 'go', step: 2 })), true)
+  assert.deepEqual(run({ type: 'go', step: 2 }, { type: 'next' }), { step: 2, decision: null })
   assert.deepEqual(run({ type: 'prev' }), START)
 })
 
-test('ES-424: «Sí» amanece desde el resultado; «No» deja el mapa nublado; volver a empezar olvida la decisión', () => {
-  const yes = run({ type: 'next' }, { type: 'decide', decision: 'yes' })
-  assert.equal(rises(yes), false, 'en la sugerencia todavía no')
+test('ES-442: «Sí» amanece en el paso 3; «No» deja el mapa nublado; volver a empezar olvida la decisión', () => {
+  const yes = run({ type: 'go', step: 2 }, { type: 'decide', decision: 'yes' })
+  assert.equal(rises(yes), true)
   assert.equal(nextBlocked(yes), false)
-  assert.equal(rises(demoReducer(yes, { type: 'next' })), true)
-  assert.equal(rises(run({ type: 'next' }, { type: 'decide', decision: 'yes' }, { type: 'next' }, { type: 'next' }, { type: 'next' })), true, 'se queda en el paso 4')
-  const no = run({ type: 'next' }, { type: 'decide', decision: 'no' }, { type: 'next' }, { type: 'next' })
+  assert.equal(rises(run({ type: 'go', step: 2 }, { type: 'decide', decision: 'yes' }, { type: 'next' })), true, 'se queda en el paso 4')
+  const no = run({ type: 'go', step: 2 }, { type: 'decide', decision: 'no' }, { type: 'next' })
   assert.equal(no.step, 3); assert.equal(rises(no), false)
   assert.deepEqual(demoReducer(no, { type: 'restart' }), START)
 })
@@ -65,7 +66,7 @@ test('ES-424: sin red ni guardado; solo textos del catálogo (todas las claves e
   for (const name of ['QueHacemos.tsx', 'Demostracion.tsx']) { const code = read(`../src/components/portada-v7/${name}`); assert.ok(code.includes('({ text }: { text: (key: string) => string })') && !/useV7Text|useLandingContent/.test(code), name) }
 })
 
-test('ES-424: cada sección en su archivo y CSS limitado a .v7; en el contenedor solo se montan sus huecos; el mapa es la escena quieta y sin sendero', () => {
+test('ES-424: cada sección en su archivo y CSS limitado a .v7; en el contenedor solo se montan sus huecos; el mapa es la escena sin sendero que solo dibuja al cambiar', () => {
   for (const sheet of ['que-hacemos.css', 'demostracion.css']) {
     const css = read(`../src/components/portada-v7/${sheet}`)
     const selectors = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/@media[^{]*\{/g, '').split('}').map((r) => r.split('{')[0].trim()).filter(Boolean)
@@ -74,7 +75,7 @@ test('ES-424: cada sección en su archivo y CSS limitado a .v7; en el contenedor
   const container = read('../src/components/portada-v7/LandingV7.tsx')
   assert.ok(container.includes('data-slot="como-funciona" tabIndex={-1}><QueHacemos text={text} />'))
   assert.ok(container.includes('data-slot="demostracion" tabIndex={-1}><Demostracion text={text} />'))
-  assert.match(files[1][1], /<AmanecerScene plain paused stage=\{risen \? 1 : 0\}/)
+  assert.match(files[1][1], /<AmanecerScene plain rise paused=\{false\} stage=\{risen \? 1 : 0\}/)
 })
 
 test('V7-1: el salto al ancla se repite al navegar (no solo al montar) y enfoca la sección salvo en la carga; vale para la portada actual y la v7', () => {

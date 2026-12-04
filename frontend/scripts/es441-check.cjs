@@ -7,7 +7,7 @@ const ok = (cond, name) => { if (!cond) { console.log(`FALLA ${name}`); fails++ 
 ;(async () => {
   const browser = await chromium.launch()
   let scenes = 0
-  for (const lang of ['es', 'en']) for (const scheme of ['light', 'dark']) for (const width of [390, 768, 1099, 1100, 1280, 1920]) {
+  for (const lang of ['es', 'en']) for (const scheme of ['light', 'dark']) for (const width of [390, 768, 1100, 1101, 1280, 1920]) {
     const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme: scheme, reducedMotion: 'reduce' })
     await page.addInitScript(l => localStorage.setItem('elv_lang', l), lang)
     await page.route('**/api/**', r => r.fulfill({ status: 404, contentType: 'application/json', body: '{}' }))
@@ -50,7 +50,7 @@ const ok = (cond, name) => { if (!cond) { console.log(`FALLA ${name}`); fails++ 
     await page.route('**/api/**', r => r.fulfill({ status: 404, contentType: 'application/json', body: '{}' }))
     await page.goto(BASE + '/'); await page.waitForSelector('#recorrido .v7-stop'); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(500)
     const button = page.locator('#recorrido .v7-stop__more').nth(step)
-    await button.evaluate((b, wide) => (wide ? document.querySelector('#recorrido') : b).scrollIntoView({ block: wide ? 'start' : 'end', behavior: 'instant' }), width >= 1100)
+    await button.evaluate((b, wide) => (wide ? document.querySelector('#recorrido') : b).scrollIntoView({ block: wide ? 'start' : 'end', behavior: 'instant' }), width >= 1101)
     await button.focus(); await page.keyboard.press('Enter'); await page.waitForTimeout(900)
     const m = await page.evaluate(() => {
       const d = [...document.querySelectorAll('#recorrido .v7-detail')].find(e => !e.hidden).getBoundingClientRect()

@@ -34,7 +34,7 @@ export type Scene = {
   stats: () => { frames: number; scheduled: boolean }
 }
 
-export function createScene(canvas: HTMLCanvasElement, options: { stage: Stage; paused: boolean; reducedMotion: boolean; plain?: boolean }): Scene | null {
+export function createScene(canvas: HTMLCanvasElement, options: { stage: Stage; paused: boolean; reducedMotion: boolean; plain?: boolean; rise?: boolean }): Scene | null {
   const ctx = canvas.getContext('2d')
   if (!ctx) return null
   let paused = options.paused
@@ -82,7 +82,7 @@ export function createScene(canvas: HTMLCanvasElement, options: { stage: Stage; 
   function draw() {
     if (!W || !colors) return
     const c = colors, p = light, d = dpr, nx = pointer, t = time, g2 = ctx!
-    const still = reduced || paused
+    const still = reduced || paused || options.rise
     let g: CanvasGradient, x: number, y: number
     // cielo
     g = g2.createLinearGradient(0, 0, 0, H * 0.86); g.addColorStop(0, mix(c.top0, c.top1, p)); g.addColorStop(0.55, mix(c.mid0, c.mid1, p)); g.addColorStop(1, mix(c.hor0, c.hor1, p)); g2.fillStyle = g; g2.fillRect(0, 0, W, H)
@@ -107,7 +107,9 @@ export function createScene(canvas: HTMLCanvasElement, options: { stage: Stage; 
     g2.save(); g2.scale(1, sy)
     ridgePath(far, nx * W * 0.018, 90); g = g2.createLinearGradient(0, H * 0.5, 0, H * 0.84); g.addColorStop(0, mix(c.far0, c.far1, p)); g.addColorStop(1, horizon); g2.fillStyle = g; g2.fill()
     ridgePath(mid, nx * W * 0.03, 100); g = g2.createLinearGradient(0, H * 0.6, 0, H * 0.86); g.addColorStop(0, mix(c.mid_r0, c.mid_r1, p)); g.addColorStop(1, horizon); g2.fillStyle = g; g2.fill()
-    // la montaña
+    // la montaña (ES-442: con `rise` crece desde la base a medida que entra la luz)
+    const grow = options.rise ? 0.42 + 0.58 * Math.min(1, p / STAGES[1].light) : 1
+    g2.save(); g2.translate(0, H * 0.86); g2.scale(1, grow); g2.translate(0, -H * 0.86)
     ridgePath(ridge, 0, 160); g2.save(); g2.clip()
     g = g2.createLinearGradient(0, H * 0.25, 0, H * 0.85); g.addColorStop(0, mix(c.mass0, c.mass1, p)); g.addColorStop(1, mix(c.massB0, c.massB1, p)); g2.fillStyle = g; g2.fillRect(0, 0, W, H)
     g = g2.createLinearGradient(sunX, 0, sunX + W * 0.42, 0); g.addColorStop(0, fade(c.lit, 0.85 * p)); g.addColorStop(1, fade(c.lit, 0)); g2.fillStyle = g; g2.fillRect(0, 0, W, H)
@@ -118,6 +120,7 @@ export function createScene(canvas: HTMLCanvasElement, options: { stage: Stage; 
     g2.beginPath()
     for (let i = 0; i <= 160; i++) { if (i) g2.lineTo(i / 160 * W, ridge(i / 160) * H); else g2.moveTo(0, ridge(0) * H) }
     g = g2.createLinearGradient(sunX, 0, sunX + W * 0.5, 0); g.addColorStop(0, fade(c.rim, 0.95 * p)); g.addColorStop(1, fade(c.rim, 0)); g2.strokeStyle = g; g2.lineWidth = 2.2 * d; g2.lineJoin = 'round'; g2.stroke()
+    g2.restore()
     // prado y pinos
     ridgePath(meadow, 0, 90); g = g2.createLinearGradient(0, H * 0.78, 0, H); g.addColorStop(0, mix(c.mead0, c.mead1, p)); g.addColorStop(1, mix(c.meadB0, c.meadB1, p)); g2.fillStyle = g; g2.fill()
     g2.fillStyle = mix(c.tree0, c.tree1, p)
@@ -168,7 +171,7 @@ export function createScene(canvas: HTMLCanvasElement, options: { stage: Stage; 
     raf = 0
     if (!canRun()) return
     const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now
-    if (!paused && !reduced) time += dt
+    if (!paused && !reduced && !options.rise) time += dt
     let moving = false
     const step = (current: number, target: number, k: number, snap: number) => { let v = ease(current, target, dt, k); if (Math.abs(v - target) < snap) v = target; if (v !== current) moving = true; return v }
     light = step(light, lightTarget, 1.5, 0.002); reach = step(reach, reachTarget, 1.5, 0.001); trailAmount = step(trailAmount, trailTarget, 0.9, 0.004); flag = step(flag, flagTarget, 2.4, 0.01); pointer = step(pointer, pointerTarget, 4, 0.002)
@@ -176,7 +179,7 @@ export function createScene(canvas: HTMLCanvasElement, options: { stage: Stage; 
     if (!moving && !need && now - lastDraw < 32) { schedule(); return }
     lastDraw = now; draw()
     if (need) { moving = true; need = false }
-    if ((!paused && !reduced) || moving) schedule()
+    if ((!paused && !reduced && !options.rise) || moving) schedule()
   }
 
   // En pausa o con movimiento reducido no hay bucle: se pinta una vez el estado final. Oculto o fuera de pantalla no se pinta nada.
@@ -201,7 +204,7 @@ export function createScene(canvas: HTMLCanvasElement, options: { stage: Stage; 
 
   const setTargets = (stage: Stage) => { const s = STAGES[stage]; lightTarget = s.light; reachTarget = options.plain ? 0 : s.reach; trailTarget = options.plain ? 0 : s.trail; flagTarget = options.plain ? 0 : s.flag } // ES-424: `plain` = solo terreno y luz
   const onVisibility = () => { hidden = document.hidden; if (hidden) { cancelAnimationFrame(raf); raf = 0 } else refresh() }
-  const onMove = (event: PointerEvent) => { if (reduced || paused) return; const box = canvas.getBoundingClientRect(); pointerTarget = (event.clientX - box.left) / box.width - 0.5; refresh() }
+  const onMove = (event: PointerEvent) => { if (reduced || paused || options.rise) return; const box = canvas.getBoundingClientRect(); pointerTarget = (event.clientX - box.left) / box.width - 0.5; refresh() }
   const onLeave = () => { pointerTarget = 0; refresh() }
   const refreshColors = () => { readColors(); if (canRun()) draw(); refresh() }
 

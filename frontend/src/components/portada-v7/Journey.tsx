@@ -1,5 +1,5 @@
 // ES-425 · «El recorrido»: cinco paradas; la quinta (rutas) está en preparación y dice que el catálogo aún no está disponible.
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import './secciones.css'
 import './Journey.css'
 
@@ -9,7 +9,7 @@ const y = (value: number) => 150 - value * 1.3
 const path = (points: ReadonlyArray<readonly [number, number]>) => points.map(([x, v], i) => `${i ? 'L' : 'M'}${x * 10} ${y(v)}`).join(' ')
 
 // ES-441: tarjetas con resumen y límite a la vista; el texto completo se abre en un panel desplegable (a todo el ancho en escritorio, dentro de la tarjeta si no).
-const WIDE = '(min-width: 1100px)'
+const WIDE = '(min-width: 1101px)'
 function useWide() {
   const [wide, setWide] = useState(() => typeof window !== 'undefined' && window.matchMedia(WIDE).matches)
   useEffect(() => {
@@ -25,6 +25,16 @@ export function Journey({ text }: { text: (key: string) => string }) {
   const t = (key: string) => text(`landing.portada.${key}`)
   const wide = useWide()
   const [open, setOpen] = useState<number | null>(null)
+  const profile = useRef<HTMLDivElement>(null)
+  // Sin IntersectionObserver la línea nace dibujada.
+  const [drawn, setDrawn] = useState(() => typeof window !== 'undefined' && !('IntersectionObserver' in window))
+  useEffect(() => {
+    const node = profile.current
+    if (!node || !('IntersectionObserver' in window)) return
+    const observer = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) { setDrawn(true); observer.disconnect() } }, { threshold: 0.4 })
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [])
   // QA-498-01: si el panel abre fuera de la ventana, se desplaza lo justo para verlo (el foco se queda en el botón).
   useEffect(() => {
     if (open === null) return
@@ -43,7 +53,7 @@ export function Journey({ text }: { text: (key: string) => string }) {
       <p className="v7-tag">{t('nav.journey')}</p>
       <h2 id="v7-journey">{t('journey.title')}</h2>
       <p className="v7-lead">{t('journey.note')}</p>
-      <div className="v7-profile" aria-hidden="true">
+      <div ref={profile} className={drawn ? 'v7-profile v7-profile--in' : 'v7-profile'} aria-hidden="true">
         <svg viewBox="0 0 1000 150" preserveAspectRatio="none">
           <path className="v7-profile__fill" d={`${path(POINTS.slice(0, 4))} L700 150 L100 150Z`} />
           <path className="v7-profile__line" d={path(POINTS.slice(0, 4))} />

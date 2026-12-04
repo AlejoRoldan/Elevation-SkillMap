@@ -1,6 +1,4 @@
 /* Velo claro/oscuro sobre los colores del amanecer para mantener el contraste del texto. */
 .v7 .v7-final { padding: clamp(2.5rem, 7vw, 5rem) clamp(1rem, 4vw, 3rem); border-radius: 1.5rem; background: linear-gradient(var(--v7-veil), var(--v7-veil)), linear-gradient(180deg, var(--sc-top1), var(--sc-mid1) 55%, var(--sc-hor1)); }
-/* ES-439: el cierre también va a todo el ancho; su contenido, en la columna. (% = ancho de la ventana menos los 32 px del marco.) */
-@media (min-width: 901px) {
-  .v7 .v7-final { margin-inline: -16px; border-radius: 0; padding-inline: max(16px, calc((100% + 32px - var(--cg-wrap)) / 2)); }
-}
+/* ES-439: el cierre también va a todo el ancho; su contenido, en la columna. (% = ancho de la ventana menos los dos márgenes del marco.) */
+.v7 .v7-final { margin-inline: calc(-1 * var(--v7-gutter)); border-radius: 0; padding-inline: max(var(--v7-gutter), calc((100% + 2 * var(--v7-gutter) - var(--cg-wrap)) / 2)); } /* ES-442: a sangre en todos los anchos */

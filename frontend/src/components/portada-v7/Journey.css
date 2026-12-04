@@ -9,8 +9,6 @@
 .v7 .v7-ladder { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.8rem; margin: 0; padding: 0; list-style: none; }
 .v7 .v7-stop--soon { border-style: dashed; }
 .v7 .v7-stop__num { display: inline-grid; place-items: center; width: 2.3rem; height: 2.3rem; flex: none; border-radius: 50%; border: 1px solid var(--v7-ind); font: 600 1rem var(--v7-font-body); color: var(--v7-ind); }
-/* ES-441: solo esta sección usa hasta 1520 px (el resto, --cg-wrap). El id gana a la regla de columna de hero-v7.css. */
-.v7 > #recorrido[data-slot] { width: 100%; max-width: 1520px; margin-inline: auto; }
 .v7 .v7-stop { display: flex; flex-direction: column; min-width: 0; }
 .v7 .v7-stop--open { border-color: var(--v7-ind2); box-shadow: 0 0 0 1px var(--v7-ind2); }
 .v7 .v7-stop__head { display: flex; gap: 0.75rem; align-items: center; }
@@ -26,10 +24,15 @@
 .v7 .v7-detail p { max-width: 62ch; margin: 0; }
 .v7 .v7-detail b { display: block; color: var(--v7-ind); font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; }
 .v7 .v7-detail p.v7-detail__title { grid-column: 1 / -1; font: 400 1.4rem var(--v7-font-display); }
-@media (min-width: 1100px) {
+@media (min-width: 1101px) {
   .v7 .v7-ladder { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .v7 .v7-stop__head { flex-direction: column; align-items: flex-start; }
   .v7 .v7-stop__head h3 { min-height: 2.6em; }
   .v7 .v7-detail { grid-template-columns: 1.4fr 1fr; }
+}
+/* ES-442: la línea se dibuja una vez al entrar en pantalla; con movimiento reducido está completa desde el principio. */
+@media (prefers-reduced-motion: no-preference) {
+  .v7 .v7-profile svg { clip-path: inset(-10px 100% -10px -10px); }
+  .v7 .v7-profile--in svg { clip-path: inset(-10px -10px -10px -10px); transition: clip-path 1.8s ease-out; }
 }
 @media (max-width: 600px) { .v7 .v7-profile { display: none; } }

@@ -17,9 +17,11 @@ export type AmanecerSceneProps = {
   reducedMotion?: boolean
   /** ES-424: solo terreno y luz (sin sendero, bandera ni marcador). Se lee al crear la escena. */
   plain?: boolean
+  /** ES-442: la montaña sube con la luz y solo se redibuja mientras cambia (sin bucle). Se lee al crear la escena. */
+  rise?: boolean
 }
 
-export function AmanecerScene({ stage, paused, status, reducedMotion, plain }: AmanecerSceneProps) {
+export function AmanecerScene({ stage, paused, status, reducedMotion, plain, rise }: AmanecerSceneProps) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const scene = useRef<Scene | null>(null)
   const preference = useReducedMotion()
@@ -35,11 +37,11 @@ export function AmanecerScene({ stage, paused, status, reducedMotion, plain }: A
     // Si el motor no carga, queda el fondo y el texto: la escena es decorativa.
     import('./engine').then(({ createScene }) => {
       if (cancelled || !canvas.current) return
-      scene.current = createScene(canvas.current, { ...latest.current, plain })
+      scene.current = createScene(canvas.current, { ...latest.current, plain, rise })
       setLoaded(scene.current !== null)
     }).catch(() => {})
     return () => { cancelled = true; scene.current?.destroy(); scene.current = null }
-  }, [ready, plain])
+  }, [ready, plain, rise])
 
   useEffect(() => { scene.current?.setStage(stage) }, [stage, loaded])
   useEffect(() => { scene.current?.setPaused(paused) }, [paused, loaded])

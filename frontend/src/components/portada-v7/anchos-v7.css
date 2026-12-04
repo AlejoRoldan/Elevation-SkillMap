@@ -1,0 +1,89 @@
+/* ES-442: escala y rejillas de la portada v7 (base 1920, maqueta anchos-1920). La medida común (margen y ancho) está en landing-v7.css.
+   Se importa la última: gana a las hojas de cada sección. Todo limitado a la portada v7. */
+/* En porcentaje para respetar el tamaño de letra que la persona haya puesto en su navegador (16 px → 16…19 px). */
+html:has(.v7) { font-size: clamp(100%, 77.5% + 0.36vw, 118.75%); }
+.v7 { gap: clamp(3.5rem, 7vw, 7.5rem); }
+.v7 .v7-sec h2, .v7 .v7-que h2, .v7 .v7-demo h2 { font-size: clamp(2rem, 1rem + 2.6vw, 4rem); }
+.v7 .v7-sec :where(p), .v7 .v7-que :where(p), .v7 .v7-sec .v7-lead, .v7 .v7-demo__lead { max-width: 62ch; }
+/* héroe: usa el alto real de la ventana */
+.v7 .v7-hero { min-height: clamp(600px, 100svh - 3.1rem, 1100px); }
+.v7 .v7-hero h1 { font-size: clamp(3rem, min(7vw, 13.5vh), 8.6rem); }
+.v7 .v7-hero .v7-sentence { font-size: clamp(1.1rem, 0.7rem + 0.7vw, 1.6rem); }
+.v7 .v7-hero__text { max-width: min(46rem, 100%); }
+/* QA-497-01: en escritorio la columna de texto termina antes del rótulo «Tu siguiente paso» (al 60 % del ancho), contando el margen común. */
+@media (min-width: 901px) { .v7 .v7-hero__text { max-width: min(46rem, calc(60% - 95px - var(--v7-gutter))); } }
+@media (min-width: 901px) { .v7 .v7-gauge { right: var(--v7-gutter); } }
+/* qué es */
+.v7 .v7-gl { padding: clamp(1.3rem, 2.4vw, 2.6rem); }
+.v7 .v7-que .v7-gl h3 { font-size: clamp(1.5rem, 1rem + 0.8vw, 2.2rem); }
+.v7 .v7-que .v7-gl p { max-width: 40ch; font-size: clamp(1.05rem, 0.8rem + 0.4vw, 1.3rem); }
+.v7 .v7-notis { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+/* demostración: el mapa crece con la pantalla y cabe en el alto */
+@media (min-width: 1101px) {
+  .v7 .v7-demo h2 { margin-bottom: 0.2rem; }
+  .v7 .v7-demo__lead { margin: 0.2rem 0 0.8rem; }
+  .v7 .v7-demo__box { grid-template-columns: minmax(0, 0.5fr) minmax(0, 1.5fr); }
+  .v7 .v7-step { padding: 0.7rem 0.8rem; }
+  .v7 .v7-step b { font-size: 1.35rem; }
+  .v7 .v7-stage { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: start; padding: 1.2rem; }
+  .v7 .v7-map { aspect-ratio: auto; height: clamp(300px, 100svh - 24rem, 660px); }
+  .v7 .v7-stage__card { gap: 0.7rem; align-content: start; }
+  .v7 .v7-q { padding: 0.8rem 1rem; }
+  .v7 .v7-q blockquote { font-size: 1.05rem; }
+  .v7 .v7-res { padding: 0.6rem 0.8rem; }
+}
+/* el recorrido */
+.v7 .v7-stop__head h3 { font-size: clamp(1.2rem, 0.8rem + 0.5vw, 1.6rem); }
+@media (min-width: 601px) and (max-width: 1100px) {
+  .v7 .v7-ladder { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .v7 .v7-stop:last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 1100px) { .v7 .v7-profile { display: none; } }
+@media (min-width: 1101px) { .v7 .v7-profile { height: clamp(8rem, 11vw, 13rem); } }
+/* hoy y preguntas */
+/* QA499-2: en em para que con letra grande del navegador (24 px) bajen las columnas en vez de desbordar (700 y 1366 px con letra de 16). */
+@media (min-width: 43.75em) { .v7 .v7-today { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 85.375em) { .v7 .v7-today { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1280px) {
+  .v7 .v7-faq { columns: 2; column-gap: 3rem; }
+  .v7 .v7-faq h2 { column-span: all; }
+  .v7 .v7-faq details { break-inside: avoid; }
+}
+@media (max-width: 900px) {
+  .v7 .v7-notis { grid-template-columns: minmax(0, 1fr); }
+  .v7 .v7-hero { min-height: 0; }
+}
+/* héroe compacto en ventanas bajas (1920×960, 1440×900, 1366×768, 1280×800) */
+@media (min-width: 901px) and (max-height: 1000px) {
+  .v7 .v7-hero { min-height: clamp(560px, 100svh - 3.1rem, 1100px); }
+  .v7 .v7-hero h1 { margin-bottom: 0.6rem; font-size: clamp(3rem, min(6.4vw, 11.5vh), 7rem); }
+  .v7 .v7-hero .v7-sentence { font-size: 1.15rem; line-height: 1.45; }
+  .v7 .v7-hero .v7-actions { margin-top: 0.9rem; }
+  .v7 .v7-hero .v7-facts { margin-top: 0.8rem; }
+  .v7 .v7-herobar { gap: 0.3rem; padding: 0.55rem 1rem 0.7rem; }
+}
+/* elevación leve: solo con puntero y si no se pide menos movimiento */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .v7 .v7-gl, .v7 .v7-stop, .v7 .v7-card, .v7 .v7-today li, .v7 .v7-step { transition: transform 0.25s, box-shadow 0.25s, background-color 0.25s; }
+  .v7 .v7-gl:hover, .v7 .v7-stop:hover, .v7 .v7-pro:hover { transform: translateY(-3px); box-shadow: var(--v7-shadow); }
+  .v7 .v7-today li:hover { background: var(--v7-soft-ind); }
+}
+/* QA499-1 y ES-440: en escritorio la barra «Así se levanta tu mapa» tiene su propia fila y la escena (dibujo y rótulos) solo la fila de arriba: no pueden solaparse a ningún tamaño.
+   El mínimo de la fila va en rem para que bajo el punto «Tú estás aquí» (31 % del alto) quepan sus dos rótulos (≈6 rem), también con letra grande. El fondo continúa la pradera y el velo. */
+@media (min-width: 901px) {
+  .v7 .v7-hero { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(27rem, 1fr) auto; row-gap: 0.8rem; background-color: var(--sc-mead-b1); transition: background-color 2s; }
+  /* el color de abajo sigue la luz de la etapa («Hoy», «Con una evidencia») para que no se vea el corte */
+  .v7 .v7-hero:has(.sc-scene[data-stage="0"]) { background-color: var(--sc-mead-b0); }
+  .v7 .v7-hero:has(.sc-scene[data-stage="1"]) { background-color: color-mix(in srgb, var(--sc-mead-b1) 62%, var(--sc-mead-b0)); }
+  .v7 .v7-viz { grid-area: 1 / 1 / 2 / 2; } /* con posición absoluta hay que dar el final: «1 / 1» llegaría hasta abajo */
+  .v7 .v7-gauge { top: max(17%, 7.5rem); bottom: 32%; } /* «Nivel» queda bajo la cabecera */
+  .v7 .v7-hero__text { grid-area: 1 / 1; align-self: start; justify-self: start; }
+  .v7 .v7-herobar { grid-area: 2 / 1; }
+}
+@media (prefers-reduced-motion: reduce) { .v7 .v7-hero { transition: none; } }
+/* Contraste del texto del héroe (QA499-3): el velo llega, con toda su opacidad, hasta donde puede llegar la columna de texto (la misma cuenta que su margen y su ancho máximo) y se difumina después.
+   Va en la capa de la escena, DEBAJO de los rótulos. Aun con negro (claro) o blanco (oscuro) detrás, el texto pasa de 4,5:1. La fila de la barra usa el mismo degradado para que no haya corte. */
+@media (min-width: 901px) {
+  .v7 .v7-hero { --v7-texto-fin: calc(max(var(--v7-gutter), (100% - var(--cg-wrap)) / 2) + min(46rem, 60% - 95px - var(--v7-gutter))); background-image: linear-gradient(90deg, var(--v7-veil) var(--v7-texto-fin), transparent calc(var(--v7-texto-fin) + 9rem)); }
+  .v7 .v7-marks::before { background: linear-gradient(90deg, var(--v7-veil) var(--v7-texto-fin), transparent calc(var(--v7-texto-fin) + 9rem)); }
+}

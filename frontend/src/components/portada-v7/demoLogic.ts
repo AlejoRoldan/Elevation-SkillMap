@@ -11,16 +11,16 @@ export function demoReducer(state: Demo, action: Action): Demo {
   if (action.type === 'restart') return START
   if (action.type === 'decide') return { ...state, decision: action.decision }
   if (action.type === 'prev') return { ...state, step: clamp(state.step - 1) }
-  // «Tú decides» (paso 3) sin haber elegido no tiene qué mostrar: se queda en la sugerencia.
-  const target = action.type === 'next' ? clamp(state.step + 1) : action.step
-  return { ...state, step: target === 2 && !state.decision ? 1 : target }
+  // ES-442: «Tú decides» (paso 3) abre siempre; allí se elige. «Siguiente» no avanza desde él sin elegir.
+  if (action.type === 'next') return nextBlocked(state) ? state : { ...state, step: clamp(state.step + 1) }
+  return { ...state, step: action.step }
 }
 
 /** Solo «Sí» levanta el mapa, y solo desde que se ve el resultado. */
 export const rises = ({ step, decision }: Demo) => decision === 'yes' && step >= 2
 
-/** «Siguiente» queda desactivado en la sugerencia hasta elegir. */
-export const nextBlocked = ({ step, decision }: Demo) => step === 1 && !decision
+/** «Siguiente» queda desactivado en «Tú decides» hasta elegir. */
+export const nextBlocked = ({ step, decision }: Demo) => step === 2 && !decision
 
 /** La frase que se resalta es la que el texto de la sugerencia cita entre comillas; así ES y EN salen del catálogo. */
 export function quotedPhrase(hint: string): string {

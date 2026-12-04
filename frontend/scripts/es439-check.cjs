@@ -35,12 +35,12 @@ const ok = (cond, name) => { console.log(`${cond ? 'OK ' : 'FALLA '} ${name}`); 
     ok(clash.n === 3 && clash.out.length === 0, `${tag} rótulos legibles (${clash.n}) ${clash.out.join('; ')}`)
     ok(m.sw <= m.vw, `${tag} sin desplazamiento horizontal`)
     if (width > 900) {
-      const col = Math.max(16, (m.vw - 1240) / 2)
+      const gutter = Math.min(80, Math.max(16, width * 0.0417)), col = Math.max(gutter, (m.vw - 1760) / 2) // ES-442
       ok(m.hero.l === 0 && m.hero.r === m.vw && m.final.l === 0 && m.final.r === m.vw, `${tag} héroe y cierre de borde a borde (${m.hero.l}-${m.hero.r}/${m.vw})`)
-      ok([m.eyebrow.l, m.bar.l, m.sec.l, m.fh.l].every(l => Math.abs(l - col) <= 1) && Math.abs(m.bar.r - (m.vw - col)) <= 1, `${tag} contenido en la columna (${col}: ${m.eyebrow.l},${m.bar.l},${m.sec.l},${m.fh.l})`)
-      ok(m.journey.w === Math.min(1520, m.vw - 32) || m.journey.w === Math.min(1520, m.vw), `${tag} recorrido hasta 1520 (${m.journey.l}, ${m.journey.w}/${m.vw})`) // ES-441
+      ok([m.eyebrow.l, m.bar.l, m.sec.l, m.fh.l].every(l => Math.abs(l - col) <= 1.5) && Math.abs(m.bar.r - (m.vw - col)) <= 1.5, `${tag} contenido en la columna (${col}: ${m.eyebrow.l},${m.bar.l},${m.sec.l},${m.fh.l})`)
+      ok(Math.abs(m.journey.l - col) <= 1.5 && Math.abs(m.journey.w - (m.vw - 2 * col)) <= 2, `${tag} recorrido en la misma medida (${m.journey.l}, ${m.journey.w}/${m.vw})`)
       ok(m.eyebrow.t > m.head.b, `${tag} la cabecera no tapa el texto (${m.head.b} < ${m.eyebrow.t})`)
-    } else ok(m.hero.l === 16 && m.hero.r === m.vw - 16, `${tag} como antes: margen de 16 px`)
+    } else { const g = Math.min(80, Math.max(16, width * 0.0417)); ok(Math.abs(m.hero.l - g) <= 1.5 && Math.abs(m.hero.r - (m.vw - g)) <= 1.5, `${tag} héroe con el margen común (${m.hero.l})`) }
     if (process.env.SHOTS && [320, 390, 901, 1024, 1440, 1920].includes(width) && (lang === 'es' || width === 1440)) await page.screenshot({ path: `${process.env.SHOTS}/v7-${lang}-${scheme}-${width}x${height}.png` })
     await page.close()
   }
