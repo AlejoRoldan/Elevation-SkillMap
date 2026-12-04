@@ -5,7 +5,7 @@ const bcrypt = require('bcryptjs');
 const { validRegistrationPassword, passwordProblems, policy } = require('../utils/registrationPassword');
 const { models, record, startApp } = require('./support.cjs');
 // ES-301: el registro exige la aceptación del aviso de privacidad y términos (versión vigente de utils/terms.js)
-const ACCEPT = { acceptedTerms: true, termsVersion: require('../utils/terms').TERMS.version };
+const ACCEPT = { acceptedTerms: true, termsVersion: require('../utils/terms').TERMS.version, declaredAdult: true, adultDeclarationVersion: require('../utils/adult').ADULT.version }; // ES-409
 
 test('ES-128: mínimo 8 caracteres con mayúscula, minúscula, número y carácter especial; ids de requisitos estables', () => {
   const cases = [

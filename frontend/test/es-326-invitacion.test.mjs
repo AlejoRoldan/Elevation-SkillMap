@@ -22,12 +22,12 @@ test('ES-326: cada rechazo del servidor lleva a su mensaje (mismos códigos de a
 })
 
 test('ES-326: validación por campo del modo «invite»: nombre, contraseña y casilla; el correo no se pide; el foco va al primero inválido', () => {
-  assert.deepEqual(fieldErrors({ name: '', email: '', password: '', terms: false }, 'invite'), { name: 'name', password: 'password', terms: 'terms' })
-  assert.deepEqual(fieldErrors({ name: ' Ana ', email: '', password: 'x', terms: false }, 'invite'), { terms: 'terms' })
-  assert.deepEqual(fieldErrors({ name: 'Ana', email: '', password: 'x', terms: true }, 'invite'), {})
+  assert.deepEqual(fieldErrors({ name: '', email: '', password: '', terms: false }, 'invite'), { name: 'name', password: 'password', adult: 'adult', terms: 'terms' }) // ES-409: se añade la declaración de edad
+  assert.deepEqual(fieldErrors({ name: ' Ana ', email: '', password: 'x', adult: true, terms: false }, 'invite'), { terms: 'terms' })
+  assert.deepEqual(fieldErrors({ name: 'Ana', email: '', password: 'x', adult: true, terms: true }, 'invite'), {})
   assert.equal(firstInvalid(fieldErrors({ name: 'Ana', email: '', password: '', terms: false }, 'invite')), 'password')
   // El registro y el inicio de sesión no cambian.
-  assert.deepEqual(fieldErrors({ name: '', email: 'x', password: '', terms: false }, 'register'), { name: 'name', email: 'email', password: 'password', terms: 'terms' })
+  assert.deepEqual(fieldErrors({ name: '', email: 'x', password: '', terms: false }, 'register'), { name: 'name', email: 'email', password: 'password', adult: 'adult', terms: 'terms' })
   assert.deepEqual(fieldErrors({ name: '', email: 'a@b.co', password: 'x' }, 'login'), {})
 })
 

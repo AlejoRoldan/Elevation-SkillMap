@@ -23,7 +23,7 @@ const { once } = require('node:events'); const { randomBytes } = require('node:c
     const terms = fromBackend('./utils/terms'); const PASSWORD = 'Sintetica-Clave-2026!'; let seq = 0;
     const mkPerson = async (role, onboarded = true) => {
       const email = `es330-${++seq}-${randomBytes(3).toString('hex')}@example.test`;
-      const reg = await api.http(null, 'POST', '/api/register', { name: 'Persona Sintética', email, password: PASSWORD, acceptedTerms: true, termsVersion: terms.current().version });
+      const reg = await api.http(null, 'POST', '/api/register', { name: 'Persona Sintética', email, password: PASSWORD, acceptedTerms: true, termsVersion: terms.current().version, declaredAdult: true, adultDeclarationVersion: '2026-11-v1' });
       assert.equal(reg.status, 201, JSON.stringify(reg.body));
       await api.q('UPDATE "Users" SET role=$2, active=true WHERE email=$1', [email, role]);
       const login = await api.http(null, 'POST', '/api/login', { email, password: PASSWORD }); assert.equal(login.status, 200, JSON.stringify(login.body));

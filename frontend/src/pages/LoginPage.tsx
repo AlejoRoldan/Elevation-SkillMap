@@ -11,9 +11,9 @@ import { peekReturn, returnPathFor } from '../access/returnTo'
 import { accessParams, planDestination, planIntent } from '../pricing/plans'
 import { knownProblems, passwordProblems, type PasswordProblem } from '../access/registrationPassword'
 import { PasswordRequirements } from '../access/PasswordRequirements'
-import { AccessCard, AccessField, TermsCheck } from '../access/AccessCard'
+import { AccessCard, AccessField, AdultCheck, TermsCheck } from '../access/AccessCard'
 import { fieldErrors, firstInvalid, type FieldErrors } from '../access/fieldErrors'
-import { TERMS_VERSION } from '../legal/version.ts'
+import { ADULT_VERSION, TERMS_VERSION } from '../legal/version.ts'
 
 // El nombre que el navegador guardó al entrar (solo para mostrarlo; nunca se envía).
 const readName = () => { try { return (localStorage.getItem('elevation_name') ?? '').trim().slice(0, 80) } catch { return '' } }
@@ -33,6 +33,7 @@ export function LoginPage() {
   const [name,          setName]          = useState('')
   const [email,         setEmail]         = useState('')
   const [password,      setPassword]      = useState('')
+  const [adult,         setAdult]         = useState(false)
   const [terms,         setTerms]         = useState(false)
   const [showPassword,  setShowPassword]  = useState(false)
   const [authMessage,   setAuthMessage]   = useState<{ key: string; success: boolean; missing?: PasswordProblem[] } | null>(null)
@@ -41,25 +42,28 @@ export function LoginPage() {
   const [submitting,    setSubmitting]    = useState(false)
   const [rejections,    setRejections]    = useState(0)
   const [termsRejected, setTermsRejected] = useState(0)
+  const [adultRejected, setAdultRejected] = useState(0)
   const nameInput = useRef<HTMLInputElement>(null)
   const emailInput = useRef<HTMLInputElement>(null)
   const passwordInput = useRef<HTMLInputElement>(null)
+  const adultInput = useRef<HTMLInputElement>(null)
   const termsInput = useRef<HTMLInputElement>(null)
   const messageRef = useRef<HTMLParagraphElement>(null)
   // ES-359 (PR6): tras «Cerrar sesión para crear una cuenta nueva» el formulario reaparece y el foco va al primer campo.
   const [signedOutHere, setSignedOutHere] = useState(false)
   const [leaving, setLeaving] = useState(false)
-  const inputs = { name: nameInput, email: emailInput, password: passwordInput, terms: termsInput }
+  const inputs = { name: nameInput, email: emailInput, password: passwordInput, adult: adultInput, terms: termsInput }
   // Tras cada rechazo del servidor el foco va al aviso (el contador dispara el efecto una vez por rechazo).
   useEffect(() => { if (rejections > 0) messageRef.current?.focus() }, [rejections])
   // ES-301: la casilla está deshabilitada mientras se envía; el foco va a ella cuando el servidor rechaza la aceptación y el formulario ya se habilitó.
   useEffect(() => { if (termsRejected > 0) termsInput.current?.focus() }, [termsRejected])
+  useEffect(() => { if (adultRejected > 0) adultInput.current?.focus() }, [adultRejected]) // ES-409: igual con la declaración de edad
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault()
     if (submitting || isLocked) return
     setAuthMessage(null)
-    const found = fieldErrors({ name, email, password, terms }, isRegistering ? 'register' : 'login')
+    const found = fieldErrors({ name, email, password, adult, terms }, isRegistering ? 'register' : 'login')
     setErrors(found)
     const first = firstInvalid(found)
     if (first) { inputs[first].current?.focus(); return }
@@ -74,7 +78,7 @@ export function LoginPage() {
     setSubmitting(true)
     const endpoint = isRegistering ? 'register' : 'login'
     const body = isRegistering
-      ? { name, email, password, acceptedTerms: true, termsVersion: TERMS_VERSION }
+      ? { name, email, password, acceptedTerms: true, termsVersion: TERMS_VERSION, declaredAdult: true, adultDeclarationVersion: ADULT_VERSION }
       : { email, password }
 
     try {
@@ -90,8 +94,9 @@ export function LoginPage() {
 
       if (!res.ok) {
         if (isRegistering && (data.code === 'terms_required' || data.code === 'terms_not_accepted')) { setErrors({ terms: 'terms' }); setTermsRejected(n => n + 1); return }
+        if (isRegistering && (data.code === 'adult_required' || data.code === 'adult_not_declared' || data.code === 'adult_version_invalid')) { setErrors({ adult: 'adult' }); setAdultRejected(n => n + 1); return }
         setIsLocked(data.locked === true)
-        const key = isRegistering && data.code === 'terms_version_mismatch' ? 'access.terms_changed' : authFailureKey(res.status, data, isRegistering)
+        const key = isRegistering && data.code === 'terms_version_mismatch' ? 'access.terms_changed' : isRegistering && data.code === 'adult_version_mismatch' ? 'access.adult_changed' : authFailureKey(res.status, data, isRegistering)
         setAuthMessage({ key, success: false, missing: key === 'landing.access.password_policy' ? knownProblems(data.missing) : undefined })
         if (key === 'landing.access.password_policy') passwordInput.current?.focus()
         else setRejections(n => n + 1)
@@ -104,6 +109,7 @@ export function LoginPage() {
         setParams(accessParams(false, selectedPlan), { replace: true })
         setPassword('')
         setName('')
+        setAdult(false)
         setTerms(false)
         setRejections(n => n + 1) // también se enfoca el aviso de «cuenta creada»: es lo siguiente que hay que leer
       } else {
@@ -156,7 +162,7 @@ export function LoginPage() {
   const clear = (field: keyof FieldErrors) => setErrors(previous => (previous[field] ? { ...previous, [field]: undefined } : previous))
   const switchMode = () => {
     setParams(accessParams(!isRegistering, selectedPlan), { replace: true })
-    setAuthMessage(null); setErrors({}); setPassword(''); setShowPassword(false); setTerms(false)
+    setAuthMessage(null); setErrors({}); setPassword(''); setShowPassword(false); setAdult(false); setTerms(false)
   }
 
   return (
@@ -184,6 +190,8 @@ export function LoginPage() {
           {isRegistering && (
             <PasswordRequirements id="pw-req" password={password} showErrors={policyError} serverProblems={authMessage?.missing} text={text} />
           )}
+          {isRegistering && <AdultCheck checked={adult} error={errors.adult ? t('access.err_adult') : undefined} inputRef={adultInput} disabled={submitting}
+            onChange={checked => { setAdult(checked); if (checked) clear('adult') }} />}
           {isRegistering && <TermsCheck checked={terms} error={errors.terms ? t('access.err_terms') : undefined} inputRef={termsInput} disabled={submitting}
             onChange={checked => { setTerms(checked); if (checked) clear('terms') }} />}
           {authMessage && <p ref={messageRef} tabIndex={-1} role={authMessage.success ? 'status' : 'alert'}

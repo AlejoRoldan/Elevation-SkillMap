@@ -16,6 +16,7 @@ const { validateBody, nonempty } = require('../middlewares/validateBody');
 const { isValidEmail, MAX_EMAIL } = require('../utils/emailGuard'); // ES-252/ES-259
 const { passwordProblems, policy } = require('../utils/registrationPassword');
 const terms = require('../utils/terms'); // ES-301
+const adult = require('../utils/adult'); // ES-409
 const { normalizeEmail, findUserByEmail } = require('../utils/emailNormalize'); // ES-306
 const { isValidName } = require('../utils/invisibleText'); // ES-352
 
@@ -110,6 +111,14 @@ router.post('/register', registerLimiter, validateBody({ name: nonempty, email: 
       throw error;
     }
 
+    // ES-409: la declaración de 18 años o más se valida junto a la aceptación (antes de consultar la base o gastar el enlace); versión y fecha, del servidor.
+    let adultDeclaration;
+    try { adultDeclaration = adult.validate(req.body); }
+    catch (error) {
+      if (error instanceof adult.AdultError) return res.status(error.status).json({ code: error.code, error: error.message, ...(error.currentVersion ? { currentVersion: error.currentVersion } : {}) });
+      throw error;
+    }
+
     // ES-221: el hash se calcula SIEMPRE, antes de consultar el correo: «ya registrado» y «nuevo» cuestan lo mismo (antes el duplicado se saltaba bcrypt y respondía más rápido).
     const hashedPassword = await hashGate.run(() => bcrypt.hash(password, 10));
 
@@ -121,7 +130,7 @@ router.post('/register', registerLimiter, validateBody({ name: nonempty, email: 
     // «ya registrado» sigue siendo distinguible de «nuevo» (compromiso de UX hasta que haya correo de verificación, ES-12; decisión del 12-nov, opción A).
     if (existing) return res.status(400).json({ error: 'El correo ya está registrado.' });
 
-    await User.create({ name: name.trim(), email: normalizeEmail(email), password: hashedPassword, role: 'user', ...(accepted ? { termsVersion: accepted.termsVersion, acceptedAt: accepted.acceptedAt } : {}) });
+    await User.create({ name: name.trim(), email: normalizeEmail(email), password: hashedPassword, role: 'user', ...(accepted ? { termsVersion: accepted.termsVersion, acceptedAt: accepted.acceptedAt } : {}), ...(adultDeclaration || {}) });
     res.status(201).json({ message: 'Usuario creado exitosamente. ¡Bienvenido a Elevation!' });
 
   } catch (error) {

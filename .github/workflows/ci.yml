@@ -331,6 +331,10 @@ jobs:
         run: npm run test:register-name:pg
         env:
           ES324_TEST_DATABASE_URL: postgres://postgres@127.0.0.1:5432/postgres
+      - name: ES-409 declaracion de 18 anos o mas - registro e invitacion la exigen, version y fecha del servidor, migracion aditiva (PostgreSQL real)
+        run: npm run test:adult:pg
+        env:
+          ES409_TEST_DATABASE_URL: postgres://postgres@127.0.0.1:5432/postgres
       - name: ES-352 nombres con caracteres invisibles y de direccion - registro e invitacion rechazan (400 invalid_name) y conservan ZWNJ/ZWJ (PostgreSQL real)
         run: npm run test:invisible-name:pg
         env:

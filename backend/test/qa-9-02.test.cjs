@@ -5,7 +5,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { models, record, startApp, grantTherapistSharing } = require('./support.cjs');
 // ES-301: el registro exige la aceptación del aviso de privacidad y términos (versión vigente de utils/terms.js)
-const ACCEPT = { acceptedTerms: true, termsVersion: require('../utils/terms').TERMS.version };
+const ACCEPT = { acceptedTerms: true, termsVersion: require('../utils/terms').TERMS.version, declaredAdult: true, adultDeclarationVersion: require('../utils/adult').ADULT.version }; // ES-409
 
 test('QA-9-02: public input and legitimate authentication', async t => {
   let queries = 0;

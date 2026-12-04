@@ -21,6 +21,7 @@ const { sequelize } = require('../database');
 const { recordAdminAction, recordDenied } = require('../utils/adminAudit'); // ES-186 B
 const { passwordProblems, policy } = require('../utils/registrationPassword');
 const terms = require('../utils/terms'); // ES-326
+const adult = require('../utils/adult'); // ES-409
 const { sendInvitation } = require('../utils/mailer');
 const { validateBody, nonempty, optional, text } = require('../middlewares/validateBody');
 
@@ -169,6 +170,14 @@ publicRouter.post('/accept', limiter('INVITATION_ACCEPT_LIMIT', 10), validateBod
       throw error;
     }
 
+    // ES-409: la declaración de 18 años o más se valida junto a la aceptación (antes de consultar la base o gastar el enlace); versión y fecha, del servidor.
+    let adultDeclaration;
+    try { adultDeclaration = adult.validate(req.body); }
+    catch (error) {
+      if (error instanceof adult.AdultError) return res.status(error.status).json({ code: error.code, error: error.message, ...(error.currentVersion ? { currentVersion: error.currentVersion } : {}) });
+      throw error;
+    }
+
     const row = await Invitation.findOne({ where: { tokenHash: hashToken(token) } });
     if (!row) return res.status(400).json(INVALID_LINK);
     // Consumo atómico: solo una petición logra marcarlo usado, aunque lleguen dos a la vez.
@@ -182,7 +191,7 @@ publicRouter.post('/accept', limiter('INVITATION_ACCEPT_LIMIT', 10), validateBod
     if (await User.findOne({ where: sqlWhere(fn('lower', fn('btrim', col('email'))), row.email) })) return res.status(400).json(INVALID_LINK);
 
     let created;
-    try { created = await User.create({ name, email: row.email, password: await bcrypt.hash(password, 10), role: row.role, active: true, ...(accepted ? { termsVersion: accepted.termsVersion, acceptedAt: accepted.acceptedAt } : {}) }); }
+    try { created = await User.create({ name, email: row.email, password: await bcrypt.hash(password, 10), role: row.role, active: true, ...(accepted ? { termsVersion: accepted.termsVersion, acceptedAt: accepted.acceptedAt } : {}), ...(adultDeclaration || {}) }); }
     catch (error) {
       if (error && error.name === 'SequelizeUniqueConstraintError') return res.status(400).json(INVALID_LINK); // otra cuenta con ese correo se creó a la vez
       throw error;

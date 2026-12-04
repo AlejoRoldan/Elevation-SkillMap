@@ -41,6 +41,22 @@ export function AccessField({ id, label, error, invalid, hint, adornment, inputR
   )
 }
 
+/** ES-409: declaración obligatoria de tener 18 años o más, separada de la aceptación de términos y sin premarcar. La ayuda dice que es una autodeclaración; no se pide fecha de nacimiento. */
+export function AdultCheck({ checked, error, disabled, inputRef, onChange }: { checked: boolean; error?: string; disabled?: boolean; inputRef?: React.Ref<HTMLInputElement>; onChange: (checked: boolean) => void }) {
+  const { t } = useLanguage()
+  return (
+    <div className="ac-field ac-check">
+      <div className="ac-check__row">
+        <input id="access-adult" ref={inputRef} type="checkbox" checked={checked} disabled={disabled} aria-invalid={error ? true : undefined}
+          aria-describedby={error ? 'access-adult-help access-adult-error' : 'access-adult-help'} onChange={event => onChange(event.target.checked)} />
+        <label htmlFor="access-adult">{t('access.adult_label')}</label>
+      </div>
+      <p id="access-adult-help" className="ac-hint ac-check__help">{t('access.adult_help')}</p>
+      {error && <p id="access-adult-error" className="ac-error" role="alert">{error}</p>}
+    </div>
+  )
+}
+
 /** ES-301: casilla obligatoria del registro. Los dos enlaces abren en pestaña nueva (con el aviso para lectores de pantalla) y NO cambian la casilla; el error va por campo. */
 export function TermsCheck({ checked, error, disabled, inputRef, onChange }: { checked: boolean; error?: string; disabled?: boolean; inputRef?: React.Ref<HTMLInputElement>; onChange: (checked: boolean) => void }) {
   const { t } = useLanguage()

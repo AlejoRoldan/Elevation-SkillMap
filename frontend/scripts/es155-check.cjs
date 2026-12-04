@@ -16,7 +16,7 @@ const fs = require('node:fs');
   const errors = []; let count = 0;
   const check = (label) => { count++; console.log('PASS ' + label); };
   const T = {
-    es: { email: 'Correo electrónico', password: 'Contraseña', name: 'Nombre', errName: 'Escribe tu nombre.', errEmail: 'Escribe un correo válido', errPassword: 'Escribe tu contraseña.', failed: 'No se pudo completar el acceso', rate: 'Demasiados intentos', locked: 'Cuenta bloqueada temporalmente', registered: 'Registro exitoso', needs: 'Tu contraseña necesita', noPay: 'Por ahora no hay pago en línea', sent: 'Si existe una cuenta con ese correo', show: 'Mostrar', hide: 'Ocultar', signInTitle: 'Entrar', forgotTitle: 'Recuperar contraseña', privacy: 'Privacidad' },
+    es: { email: 'Correo electrónico', password: 'Contraseña', name: 'Nombre', errName: 'Escribe tu nombre.', errEmail: 'Escribe un correo válido', errPassword: 'Escribe tu contraseña.', failed: 'No se pudo completar el acceso', rate: 'Demasiados intentos', locked: 'Cuenta bloqueada temporalmente', registered: 'Registro exitoso', needs: 'Tu contraseña necesita', noPay: 'Por ahora no hay pago en línea', sent: 'Si existe una cuenta con ese correo', show: 'Mostrar', hide: 'Ocultar', signInTitle: 'Iniciar sesión', forgotTitle: 'Recuperar contraseña', privacy: 'Privacidad' },
     en: { email: 'Email address', password: 'Password', name: 'Name', errName: 'Enter your name.', errEmail: 'Enter a valid email', errPassword: 'Enter your password.', failed: 'Access could not be completed', rate: 'Too many attempts', locked: 'Account temporarily locked', registered: 'Registration successful', needs: 'Your password needs', noPay: 'There is no online payment for now', sent: 'If an account exists for that email', show: 'Show', hide: 'Hide', signInTitle: 'Sign in', forgotTitle: 'Reset your password', privacy: 'Privacy' },
   };
 
@@ -101,21 +101,21 @@ const fs = require('node:fs');
       assert.ok(body.includes(c.noPay), `aviso de que no hay pago en línea (${tag})`);
       assert.ok(await page.getByRole('link', { name: c.privacy, exact: true }).count() >= 1, `nota de privacidad con enlace (${tag})`);
       // ES-301: hay UNA casilla (aceptación del aviso y términos) y sigue sin aparecer la palabra «consentimiento»
-      assert.ok(!/consentimiento|consent/i.test(body) && (await page.locator('input[type="checkbox"]').count()) === 1, `una casilla de aceptación y sin la palabra «consentimiento» (${tag})`);
+      assert.ok(!/consentimiento|consent/i.test(body) && (await page.locator('input[type="checkbox"]').count()) === 2, `ES-409: casilla de edad y casilla de aceptación y sin la palabra «consentimiento» (${tag})`);
       await page.locator('form button[type="submit"]').click();
       await page.getByText(c.errName).waitFor(); assert.equal(await active(page), 'access-name', `foco al primer error: nombre (${tag})`);
       assert.deepEqual(await axe(page), [], `axe crear cuenta con errores (${tag})`);
       await page.getByLabel(c.name, { exact: true }).fill('Persona Sintética'); await page.getByLabel(c.email, { exact: true }).fill('persona@example.invalid');
-      await page.getByLabel(c.password, { exact: true }).fill('corta'); await page.locator('#access-terms').check();
+      await page.getByLabel(c.password, { exact: true }).fill('corta'); await page.locator('#access-adult').check(); await page.locator('#access-terms').check();
       await page.locator('form button[type="submit"]').click(); await page.getByText(new RegExp(c.needs)).first().waitFor();
       assert.equal(await active(page), 'access-password', `contraseña débil: foco al campo (${tag})`); assert.equal(seen.register.length, 0, `no se envía una contraseña débil (${tag})`);
       assert.equal(await page.locator('#access-password').getAttribute('aria-invalid'), 'true', `aria-invalid por requisitos (${tag})`);
       await page.getByLabel(c.password, { exact: true }).fill('Clave-Sintetica-2026!');
       await page.locator('form button[type="submit"]').click(); await page.getByText(c.registered).waitFor();
-      assert.equal(seen.register.length, 1); assert.deepEqual(Object.keys(seen.register[0]).sort(), ['acceptedTerms', 'email', 'name', 'password', 'termsVersion'], `el contrato con el servidor no cambia (${tag})`);
+      assert.equal(seen.register.length, 1); assert.deepEqual(Object.keys(seen.register[0]).sort(), ['acceptedTerms', 'adultDeclarationVersion', 'declaredAdult', 'email', 'name', 'password', 'termsVersion'], `contrato del registro con ES-409 (${tag})`);
       assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('role')), 'status', `foco al aviso de cuenta creada (${tag})`);
       await context.close(); }
-    check(`crear cuenta (${tag}): axe 0, errores por campo en orden, requisitos, aviso de pago, nota de privacidad sin consentimiento, una casilla de aceptación, contrato con acceptedTerms+termsVersion`);
+    check(`crear cuenta (${tag}): axe 0, errores por campo en orden, requisitos, aviso de pago, nota de privacidad sin consentimiento, casillas de edad y de aceptación, contrato con términos y declaración de edad`);
 
     // 4. Recuperar: correo inválido, misma respuesta 202, red caída y 429 conservan el correo y devuelven el foco
     { const { context, page, seen } = await open('/forgot-password', width, lang, { scheme });

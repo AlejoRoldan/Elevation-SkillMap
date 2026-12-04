@@ -5,7 +5,7 @@ const { isValidEmail } = require('../utils/emailGuard');
 const { validateApplication } = require('../utils/professionalApplication');
 const { models, record, startApp } = require('./support.cjs');
 // ES-301: el registro exige la aceptación del aviso de privacidad y términos (versión vigente de utils/terms.js)
-const ACCEPT = { acceptedTerms: true, termsVersion: require('../utils/terms').TERMS.version };
+const ACCEPT = { acceptedTerms: true, termsVersion: require('../utils/terms').TERMS.version, declaredAdult: true, adultDeclarationVersion: require('../utils/adult').ADULT.version }; // ES-409
 
 const long = (n) => 'a'.repeat(n - '@example.com'.length) + '@example.com';
 const max254 = 'a'.repeat(64) + '@' + 'b'.repeat(185) + '.com'; // 254: parte local ≤ 64 y dominio ≤ 190+punto+TLD

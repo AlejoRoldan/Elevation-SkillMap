@@ -15,7 +15,7 @@ test('ES-221 PostgreSQL + HTTP: /api/register no distingue inactiva de activa, i
   const PASSWORD = 'Sintetica-Clave-2026!';
   let seq = 0;
   const fresh = () => `es221-${++seq}-${crypto.randomBytes(4).toString('hex')}@example.invalid`;
-  const register = (mail, patch = {}) => http(null, 'POST', '/api/register', { name: 'Persona Sintética', email: mail, password: PASSWORD, acceptedTerms: true, termsVersion: terms.current().version, ...patch });
+  const register = (mail, patch = {}) => http(null, 'POST', '/api/register', { name: 'Persona Sintética', email: mail, password: PASSWORD, acceptedTerms: true, declaredAdult: true, adultDeclarationVersion: '2026-11-v1', termsVersion: terms.current().version, ...patch });
   const emailOf = async (user) => (await q('SELECT email FROM "Users" WHERE id=$1', [user.id]))[0].email;
   const count = async () => Number((await q('SELECT count(*) n FROM "Users"'))[0].n);
   const median = (values) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];

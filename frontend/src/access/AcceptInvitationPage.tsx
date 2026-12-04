@@ -6,9 +6,9 @@ import { useLandingContent } from '../content/useLandingContent'
 import { PasswordRequirements } from './PasswordRequirements'
 import { knownProblems, passwordProblems, type PasswordProblem } from './registrationPassword'
 import { invitationFailure, readInvitationToken } from './invitation'
-import { AccessCard, AccessField, TermsCheck } from './AccessCard'
+import { AccessCard, AccessField, AdultCheck, TermsCheck } from './AccessCard'
 import { fieldErrors, firstInvalid, type FieldErrors } from './fieldErrors'
-import { TERMS_VERSION } from '../legal/version.ts'
+import { ADULT_VERSION, TERMS_VERSION } from '../legal/version.ts'
 
 const BACKEND = import.meta.env.VITE_BACKEND_URL ?? (import.meta.env.DEV ? 'http://localhost:8080' : '')
 
@@ -25,6 +25,7 @@ export function AcceptInvitationPage() {
   const [token] = useState(() => readInvitationToken(window.location.hash))
   const [name, setName] = useState('')
   const [password, setPassword] = useState('')
+  const [adult, setAdult] = useState(false)
   const [terms, setTerms] = useState(false)
   const [show, setShow] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -35,21 +36,24 @@ export function AcceptInvitationPage() {
   const [notice, setNotice] = useState<Notice>(null)
   const nameInput = useRef<HTMLInputElement>(null)
   const passwordInput = useRef<HTMLInputElement>(null)
+  const adultInput = useRef<HTMLInputElement>(null)
   const termsInput = useRef<HTMLInputElement>(null)
   const messageRef = useRef<HTMLParagraphElement>(null)
-  const inputs = { name: nameInput, email: nameInput, password: passwordInput, terms: termsInput }
+  const inputs = { name: nameInput, email: nameInput, password: passwordInput, adult: adultInput, terms: termsInput }
   // Tras un rechazo el foco va al aviso (el contador dispara el efecto una vez por rechazo); si el servidor rechazó la aceptación, a la casilla ya habilitada.
   const [rejections, setRejections] = useState(0)
   const [termsRejected, setTermsRejected] = useState(0)
+  const [adultRejected, setAdultRejected] = useState(0)
   useEffect(() => { if (rejections > 0) messageRef.current?.focus() }, [rejections])
   useEffect(() => { if (termsRejected > 0) termsInput.current?.focus() }, [termsRejected])
+  useEffect(() => { if (adultRejected > 0) adultInput.current?.focus() }, [adultRejected])
   useEffect(() => { if (window.location.hash) window.history.replaceState(null, '', window.location.pathname) }, [])
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (busy || !token) return
     setNotice(null)
-    const found = fieldErrors({ name, email: '', password, terms }, 'invite'); setErrors(found)
+    const found = fieldErrors({ name, email: '', password, adult, terms }, 'invite'); setErrors(found)
     const first = firstInvalid(found)
     if (first) { inputs[first].current?.focus(); return }
     const local = passwordProblems(password)
@@ -58,7 +62,7 @@ export function AcceptInvitationPage() {
     try {
       const res = await fetch(`${BACKEND}/api/invitations/accept`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token, name: name.trim(), password, acceptedTerms: true, termsVersion: TERMS_VERSION }),
+        body: JSON.stringify({ token, name: name.trim(), password, acceptedTerms: true, termsVersion: TERMS_VERSION, declaredAdult: true, adultDeclarationVersion: ADULT_VERSION }),
       })
       if (res.ok) { setDone(true); setPassword(''); return }
       const data = await res.json().catch(() => ({})) as { code?: unknown; missing?: unknown }
@@ -67,6 +71,8 @@ export function AcceptInvitationPage() {
       else if (failure === 'password_policy') { setMissing(knownProblems(data.missing)); passwordInput.current?.focus() }
       else if (failure === 'terms') { setErrors({ terms: 'terms' }); setTermsRejected(n => n + 1) }
       else if (failure === 'terms_changed') { setNotice({ text: t('access.terms_changed'), ok: false }); setRejections(n => n + 1) }
+      else if (failure === 'adult') { setErrors({ adult: 'adult' }); setAdultRejected(n => n + 1) }
+      else if (failure === 'adult_changed') { setNotice({ text: t('access.adult_changed'), ok: false }); setRejections(n => n + 1) }
       else { setNotice({ text: text(failure === 'rate_limited' ? 'landing.access.rate_limit' : 'landing.access.failed'), ok: false }); setRejections(n => n + 1) }
     } catch { setNotice({ text: text('landing.access.failed'), ok: false }); setRejections(n => n + 1) } finally { setBusy(false) }
   }
@@ -99,6 +105,7 @@ export function AcceptInvitationPage() {
           adornment={<button type="button" className="ac-toggle" aria-controls="invite-password"
             aria-label={text(show ? 'landing.access.hide_password' : 'landing.access.show_password')} onClick={() => setShow(!show)}>{show ? t('access.hide') : t('access.show')}</button>} />
         <PasswordRequirements id="pw-req" password={password} showErrors={policyError} serverProblems={missing} visibleSummary text={text} />
+        <AdultCheck checked={adult} error={errors.adult ? t('access.err_adult') : undefined} disabled={busy} inputRef={adultInput} onChange={checked => { setAdult(checked); clear('adult') }} />
         <TermsCheck checked={terms} error={errors.terms ? t('access.err_terms') : undefined} disabled={busy} inputRef={termsInput} onChange={checked => { setTerms(checked); clear('terms') }} />
         <Message innerRef={messageRef} notice={policyError ? { text: text('landing.access.pw.missing').replace('{list}', missingList), ok: false } : notice} />
         <button type="submit" disabled={busy} className="ac-submit">{busy ? t('access.invite_busy') : t('access.invite_submit')}</button>

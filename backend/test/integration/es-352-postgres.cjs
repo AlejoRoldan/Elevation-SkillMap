@@ -26,10 +26,10 @@ test('ES-352 PostgreSQL + HTTP: el nombre con caracteres invisibles o de direcci
   const PASSWORD = 'Sintetica-Clave-2026!';
   let n = 0; const mail = () => `persona${++n}@example.invalid`;
   const people = async () => Number((await q('SELECT count(*) n FROM "Users"'))[0].n);
-  const register = (patch = {}) => http(null, 'POST', '/api/register', { name: 'Persona Sintética', email: mail(), password: PASSWORD, acceptedTerms: true, termsVersion: '2026-11-v2', ...patch });
+  const register = (patch = {}) => http(null, 'POST', '/api/register', { name: 'Persona Sintética', email: mail(), password: PASSWORD, acceptedTerms: true, declaredAdult: true, adultDeclarationVersion: '2026-11-v1', termsVersion: '2026-11-v2', ...patch });
   const inviter = await mkUser('superadmin');
   const invite = async () => { const token = crypto.randomBytes(16).toString('hex'); await seed('Invitations', { email: mail(), role: 'user', invitedBy: inviter.id, tokenHash: sha256(token), expiresAt: new Date(Date.now() + 3600000), usedAt: null, locale: 'es', requestId: null }); return token; };
-  const accept = (token, name) => http(null, 'POST', '/api/invitations/accept', { token, name, password: PASSWORD, acceptedTerms: true, termsVersion: '2026-11-v2' });
+  const accept = (token, name) => http(null, 'POST', '/api/invitations/accept', { token, name, password: PASSWORD, acceptedTerms: true, declaredAdult: true, adultDeclarationVersion: '2026-11-v1', termsVersion: '2026-11-v2' });
 
   await t.test('registro: cada nombre inválido → 400 invalid_name, sin crear la cuenta y sin repetir lo recibido', async () => {
     const before = await people();

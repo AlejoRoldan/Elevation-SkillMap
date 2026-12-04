@@ -23,7 +23,7 @@ const { once } = require('node:events'); const { randomBytes } = require('node:c
     const terms = fromBackend('./utils/terms'); const PASSWORD = 'Sintetica-Clave-2026!'; let seq = 0;
     const mkPerson = async (role, onboarded = true) => {
       const email = `es326-${++seq}-${randomBytes(3).toString('hex')}@example.test`;
-      const reg = await api.http(null, 'POST', '/api/register', { name: 'Persona Sintética', email, password: PASSWORD, acceptedTerms: true, termsVersion: terms.current().version });
+      const reg = await api.http(null, 'POST', '/api/register', { name: 'Persona Sintética', email, password: PASSWORD, acceptedTerms: true, termsVersion: terms.current().version, declaredAdult: true, adultDeclarationVersion: '2026-11-v1' });
       assert.equal(reg.status, 201, JSON.stringify(reg.body));
       await api.q('UPDATE "Users" SET role=$2, active=true WHERE email=$1', [email, role]);
       const login = await api.http(null, 'POST', '/api/login', { email, password: PASSWORD }); assert.equal(login.status, 200, JSON.stringify(login.body));
@@ -75,12 +75,12 @@ const { once } = require('node:events'); const { randomBytes } = require('node:c
       { const { context, page, external } = await open(lang); const posts = []; page.on('request', r => { if (r.url().includes('/api/invitations/accept')) posts.push(r.postData()) });
         const { token, email } = await invite(); await page.goto(origin + '/accept-invitation#token=' + token); await page.waitForLoadState('networkidle');
         assert.equal(new URL(page.url()).hash, '', 'el token se quita de la barra de direcciones'); assert.equal(await page.locator('h1').textContent(), S.title);
-        await page.locator('#invite-name').fill('Persona Invitada'); await page.locator('#invite-password').fill(STRONG);
+        await page.locator('#invite-name').fill('Persona Invitada'); await page.locator('#invite-password').fill(STRONG); await page.locator('#access-adult').check(); // ES-409
         await page.locator('button[type=submit]').click(); await page.waitForTimeout(400);
         assert.equal(posts.length, 0, 'sin casilla no se envía nada'); assert.match(await page.locator('#access-terms-error').innerText(), new RegExp(S.terms)); assert.equal(await page.evaluate(() => document.activeElement && document.activeElement.id), 'access-terms', 'el foco va a la casilla');
         assert.equal(await usedAt(email), null, 'el enlace no se gastó');
         await page.locator('#access-terms').check(); await page.locator('button[type=submit]').click(); await page.getByRole('heading', { name: S.done }).waitFor({ timeout: 20000 });
-        assert.equal(posts.length, 1); const sent = JSON.parse(posts[0]); assert.equal(sent.acceptedTerms, true); assert.equal(sent.termsVersion, VERSION); assert.equal(Object.keys(sent).sort().join(), 'acceptedTerms,name,password,termsVersion,token');
+        assert.equal(posts.length, 1); const sent = JSON.parse(posts[0]); assert.equal(sent.acceptedTerms, true); assert.equal(sent.termsVersion, VERSION); assert.equal(Object.keys(sent).sort().join(), 'acceptedTerms,adultDeclarationVersion,declaredAdult,name,password,termsVersion,token');
         const saved = await rowOf(email); assert.equal(saved.termsVersion, VERSION); assert.equal(saved.active, true); assert.equal(saved.role, 'user'); assert.ok(saved.acceptedAt);
         assert.equal(await page.evaluate(() => localStorage.getItem('elevation_token')), null, 'no inicia sesión: pide entrar');
         await page.goto(origin + '/login'); await page.locator('#access-email').fill(email); await page.locator('#access-password').fill(STRONG); await page.locator('button[type=submit]').click(); await page.waitForURL(u => u.pathname !== '/login', { timeout: 20000 });
@@ -89,9 +89,9 @@ const { once } = require('node:events'); const { randomBytes } = require('node:c
       // 2) enlace inválido: sin token → tarjeta de enlace que no sirve; token desconocido → lo mismo tras enviar; contraseña débil no gasta el enlace
       { const { context, page } = await open(lang); await page.goto(origin + '/accept-invitation'); await page.waitForLoadState('networkidle'); assert.equal(await page.locator('h1').textContent(), S.bad);
         await page.goto('about:blank'); await page.goto(origin + '/accept-invitation#token=' + randomBytes(32).toString('base64url')); await page.waitForLoadState('networkidle');
-        await page.locator('#invite-name').fill('Alguien'); await page.locator('#invite-password').fill(STRONG); await page.locator('#access-terms').check(); await page.locator('button[type=submit]').click(); await page.getByRole('heading', { name: S.bad }).waitFor({ timeout: 20000 });
+        await page.locator('#invite-name').fill('Alguien'); await page.locator('#invite-password').fill(STRONG); await page.locator('#access-adult').check(); await page.locator('#access-terms').check(); await page.locator('button[type=submit]').click(); await page.getByRole('heading', { name: S.bad }).waitFor({ timeout: 20000 });
         const { token, email } = await invite(); await page.goto('about:blank'); await page.goto(origin + '/accept-invitation#token=' + token); await page.waitForLoadState('networkidle');
-        await page.locator('#invite-name').fill('Alguien'); await page.locator('#invite-password').fill('abc'); await page.locator('#access-terms').check(); await page.locator('button[type=submit]').click(); await page.waitForTimeout(500);
+        await page.locator('#invite-name').fill('Alguien'); await page.locator('#invite-password').fill('abc'); await page.locator('#access-adult').check(); await page.locator('#access-terms').check(); await page.locator('button[type=submit]').click(); await page.waitForTimeout(500);
         assert.equal(await page.locator('h1').textContent(), S.title, 'sigue en el formulario'); assert.equal(await usedAt(email), null, 'contraseña débil: el enlace no se gastó'); assert.equal(await rowOf(email), undefined);
         await context.close(); }
       check(lang + ': enlace sin token o desconocido → «' + S.bad + '»; contraseña débil no gasta el enlace');

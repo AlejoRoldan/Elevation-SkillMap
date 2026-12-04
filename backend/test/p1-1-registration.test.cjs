@@ -5,7 +5,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { models, record, startApp } = require('./support.cjs');
 // ES-301: el registro exige la aceptación del aviso de privacidad y términos (versión vigente de utils/terms.js)
-const ACCEPT = { acceptedTerms: true, termsVersion: require('../utils/terms').TERMS.version };
+const ACCEPT = { acceptedTerms: true, termsVersion: require('../utils/terms').TERMS.version, declaredAdult: true, adultDeclarationVersion: require('../utils/adult').ADULT.version }; // ES-409
 
 test('P1-1: public registration cannot reactivate or replace an inactive account', async t => {
   const password = `Aa1!${randomBytes(24).toString('hex')}`; // ES-128: cumple la política de registro

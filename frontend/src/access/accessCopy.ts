@@ -22,6 +22,11 @@ export const accessEs = {
   'access.terms_new_tab': 'se abre en una pestaña nueva',
   'access.err_terms': 'Para crear tu cuenta necesitas aceptar el aviso de privacidad y los términos.',
   'access.terms_changed': 'El aviso cambió. Recarga la página y vuelve a aceptar.',
+  // ES-409: declaración de 18 años o más (autodeclaración; textos aprobados en ES-409, comentario 13027).
+  'access.adult_label': 'Declaro que tengo 18 años o más.',
+  'access.adult_help': 'El piloto es solo para mayores de 18 años. Es tu declaración: no verificamos tu identidad ni pedimos tu fecha de nacimiento.',
+  'access.err_adult': 'Para crear tu cuenta debes declarar que tienes 18 años o más.',
+  'access.adult_changed': 'La declaración de edad cambió. Recarga la página y vuelve a marcarla.',
   // ES-326: aceptar una invitación.
   'access.invite_title': 'Crea tu cuenta', 'access.invite_intro': 'Te invitaron a Elevation. Elige cómo te llamas y una contraseña.',
   'access.invite_submit': 'Crear cuenta', 'access.invite_busy': 'Creando tu cuenta…',
@@ -47,6 +52,10 @@ export const accessEn: Record<keyof typeof accessEs, string> = {
   'access.terms_new_tab': 'opens in a new tab',
   'access.err_terms': 'To create your account you need to accept the privacy notice and the terms.',
   'access.terms_changed': 'The notice changed. Reload the page and accept again.',
+  'access.adult_label': 'I declare that I am 18 or older.',
+  'access.adult_help': 'The pilot is only for people 18 or older. This is your own declaration: we do not verify your identity or ask for your date of birth.',
+  'access.err_adult': 'To create your account you need to declare that you are 18 or older.',
+  'access.adult_changed': 'The age declaration changed. Reload the page and tick it again.',
   // ES-326: accepting an invitation.
   'access.invite_title': 'Create your account', 'access.invite_intro': 'You were invited to Elevation. Choose your name and a password.',
   'access.invite_submit': 'Create account', 'access.invite_busy': 'Creating your account…',

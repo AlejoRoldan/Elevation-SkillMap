@@ -12,7 +12,7 @@ test('ES-324 PostgreSQL + HTTP: nombre largo / con caracteres de control / de ti
   const { q, http } = await startRealApi(t, { envVar: 'ES324_TEST_DATABASE_URL', prefix: 'es324' });
   const PASSWORD = 'Sintetica-Clave-2026!';
   let n = 0; const mail = () => `persona${++n}@example.invalid`;
-  const register = (patch = {}) => http(null, 'POST', '/api/register', { name: 'Persona Sintética', email: mail(), password: PASSWORD, acceptedTerms: true, termsVersion: '2026-11-v2', ...patch });
+  const register = (patch = {}) => http(null, 'POST', '/api/register', { name: 'Persona Sintética', email: mail(), password: PASSWORD, acceptedTerms: true, declaredAdult: true, adultDeclarationVersion: '2026-11-v1', termsVersion: '2026-11-v2', ...patch });
   const people = async () => Number((await q('SELECT count(*) n FROM "Users"'))[0].n);
 
   await t.test('nombre de 5.000 caracteres: 400 invalid_name (antes 500); sin cuenta creada; el cuerpo no repite lo recibido', async () => {

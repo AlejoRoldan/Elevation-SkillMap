@@ -73,7 +73,7 @@ const CORE = [
   // Se purga con la cuenta (como la invitación de ES-192): el revisor deja de ver esa fila. Las no canjeadas son del revisor y se limpian solas (30 días tras vencer).
   ['reviewerInvitesRedeemed', 'ReviewerInvite', 'usedByUserId', ['id', 'expiresAt', 'usedAt', 'createdAt']],
 ];
-const PROFILE = ['id', 'name', 'email', 'role', 'active', 'onboardingCompleted', 'motivation', 'planId', 'termsVersion', 'acceptedAt', 'createdAt', 'updatedAt'];
+const PROFILE = ['id', 'name', 'email', 'role', 'active', 'onboardingCompleted', 'motivation', 'planId', 'termsVersion', 'acceptedAt', 'createdAt', 'adultDeclarationVersion', 'adultDeclaredAt', 'updatedAt'];
 const model = name => require('../' + name);
 const pick = (row, fields) => Object.fromEntries(fields.map(field => [field, row[field] ?? null]));
 

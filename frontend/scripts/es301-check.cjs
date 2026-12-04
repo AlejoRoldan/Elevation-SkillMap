@@ -41,6 +41,7 @@ const fs = require('node:fs');
   const fillValid = async (page, c) => {
     await page.getByLabel(c.name, { exact: true }).fill('Persona Sintética'); await page.getByLabel(c.email, { exact: true }).fill('persona@example.invalid');
     await page.getByLabel(c.password, { exact: true }).fill('Clave-Sintetica-2026!');
+    await page.locator('#access-adult').check(); // ES-409: declaración de edad marcada; las comprobaciones de la casilla de términos se conservan
   };
 
   for (const lang of ['es', 'en']) for (const width of [390, 1360, 320]) for (const scheme of ['light', 'dark']) {
@@ -69,7 +70,7 @@ const fs = require('node:fs');
       const [popup] = await Promise.all([context.waitForEvent('page'), links.first().click()]); await popup.close();
       assert.equal(await box.isChecked(), true, `abrir el enlace no cambia la casilla (${tag})`);
       await page.locator('form button[type="submit"]').click(); await page.getByText(c.registered).waitFor();
-      assert.equal(seen.register.length, 1); assert.deepEqual(seen.register[0], { name: 'Persona Sintética', email: 'persona@example.invalid', password: 'Clave-Sintetica-2026!', acceptedTerms: true, termsVersion: '2026-11-v2' }, `cuerpo del registro (${tag})`);
+      assert.equal(seen.register.length, 1); assert.deepEqual(seen.register[0], { name: 'Persona Sintética', email: 'persona@example.invalid', password: 'Clave-Sintetica-2026!', acceptedTerms: true, termsVersion: '2026-11-v2', declaredAdult: true, adultDeclarationVersion: '2026-11-v1' }, `cuerpo del registro (${tag})`);
       // tras crear la cuenta la pantalla pasa a «Entrar» (sin casilla); al volver a «Crear cuenta» la casilla está vacía
       assert.equal(await page.locator('#access-terms').count(), 0, `tras crear la cuenta se pasa a entrar (${tag})`);
       await page.locator('.ac-secondary button').click(); await page.locator('#access-terms').waitFor();

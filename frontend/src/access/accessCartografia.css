@@ -58,3 +58,5 @@
 /* E392-2: marcador de altura del formulario mientras se verifica la sesión guardada (≈ formulario de «Entrar» y de «Crear cuenta» a 390 px; sin animación). */
 .ac-hold { min-height: 13.5rem; }
 .ac-hold--register { min-height: 48rem; }
+/* ES-409: ayuda de la declaración de edad, alineada con el texto de la casilla (ancho de la casilla + separación). */
+.ac-check__help { padding-inline-start: 2.2rem; overflow-wrap: anywhere; }

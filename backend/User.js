@@ -61,6 +61,15 @@ const User = sequelize.define('User', {
     type: DataTypes.DATE,
     allowNull: true
   },
+  // ES-409 — declaración de tener 18 años o más (versión y fecha puestas por el servidor; NULL = sin declaración registrada). No se guarda fecha de nacimiento.
+  adultDeclarationVersion: {
+    type: DataTypes.STRING(32),
+    allowNull: true
+  },
+  adultDeclaredAt: {
+    type: DataTypes.DATE,
+    allowNull: true
+  },
   // HU-077 — Pricing plans
   planId: {
     type: DataTypes.INTEGER,

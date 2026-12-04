@@ -5,7 +5,7 @@ const { hasUnsafeChars } = require('../utils/emailGuard');
 const { validateApplication } = require('../utils/professionalApplication');
 const { models, record, startApp } = require('./support.cjs');
 // ES-301: el registro exige la aceptación del aviso de privacidad y términos (versión vigente de utils/terms.js)
-const ACCEPT = { acceptedTerms: true, termsVersion: require('../utils/terms').TERMS.version };
+const ACCEPT = { acceptedTerms: true, termsVersion: require('../utils/terms').TERMS.version, declaredAdult: true, adultDeclarationVersion: require('../utils/adult').ADULT.version }; // ES-409
 
 const UNSAFE = {
   'RLO U+202E': 'ana\u202Eexample@x.com', 'LRO U+202D': 'ana\u202D@example.com', 'LRE/RLE/PDF': 'a\u202Ab\u202B@example.com', 'aislamiento U+2066-2069': 'ana\u2066@example.com',

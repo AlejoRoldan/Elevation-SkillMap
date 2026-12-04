@@ -65,6 +65,7 @@
     "test:analysis-update:pg": "node --test test/integration/es-161-postgres.cjs",
     "test:skillmap:pg": "node --test test/integration/es-29-postgres.cjs",
     "test:evidence:pg": "node --test test/integration/es-27-postgres.cjs",
+    "test:adult:pg": "node --test test/integration/es-409-postgres.cjs",
     "test:integration:pg": "node --test test/integration/es-integration-consent-hooks.cjs",
     "test:insights:pg": "node --test test/integration/es-121-postgres.cjs",
     "test:reset-link-truth:pg": "node --test test/integration/es-379-postgres.cjs",
