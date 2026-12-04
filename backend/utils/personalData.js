@@ -25,10 +25,11 @@ const CORE = [
   // descifrado y como objeto al dueño. Al borrar una evidencia se vacía el contenido de todas sus versiones: esas versiones vacías no se exportan.
   // No se exportan `origins` (referencias privadas sin texto) ni `requestId`.
   ['evidence', 'Evidence', 'UserId', ['id', 'currentVersion', 'createdAt', 'updatedAt']],
-  ['evidenceVersions', 'EvidenceVersion', 'UserId', ['id', 'EvidenceId', 'version', 'status', 'authoring', 'payload', 'hasChatOrigin', 'consentVersion', 'createdAt'], ['payload'], ['payload'], (row) => Object.keys(row.payload).length > 0],
+  ['evidenceVersions', 'EvidenceVersion', 'UserId', ['id', 'EvidenceId', 'version', 'status', 'authoring', 'payload', 'capabilityDecisions', 'hasChatOrigin', 'consentVersion', 'createdAt'], ['payload', 'capabilityDecisions'], ['payload', 'capabilityDecisions'], (row) => Object.keys(row.payload).length > 0],
   // ES-14: contexto privado y versionado del participante. `content` es el DTO validado, cifrado v2: se entrega descifrado y como objeto al
   // dueño y se purga con el resto. El FK con CASCADE solo cubriría el borrado físico del usuario; ES-23 pseudonimiza la fila y no la borra.
   ['participantContext', 'ParticipantContext', 'UserId', ['id', 'version', 'content', 'completedAt', 'createdAt', 'updatedAt'], ['content'], ['content']],
+  ['professionalProfile', 'ProfessionalProfile', 'UserId', ['id', 'version', 'content', 'createdAt', 'updatedAt'], ['content'], ['content']],
   // ES-109: histórico de hojas de vida. Solo se exportan los metadatos (versión, tamaño, huella, fecha): el PDF cifrado se descarga desde «Mis hojas de vida»
   // y no se incluye en el JSON (hasta 25 MB). Se purga con el resto (la columna `data` no se exporta nunca).
   ['participantResumes', 'ParticipantResume', 'UserId', ['id', 'version', 'size', 'sha256', 'createdAt']],

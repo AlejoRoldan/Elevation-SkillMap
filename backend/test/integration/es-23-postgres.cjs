@@ -41,6 +41,9 @@ test('ES-23 PostgreSQL: migration, ownership, concurrent publication/deletion, r
     'TherapistValidation', 'AuthRevocation', 'RevokedToken', 'ExportRequest', 'DeletionRequest', 'AiUsage', 'AiBudgetCounter', 'CareerContextVersion', 'BridgeTransfer', 'Evidence', 'EvidenceVersion', 'ParticipantContext', 'ParticipantResume', 'SkillAssessment', 'PasswordReset', 'Invitation']) require('../../' + name);
   for (const name of ['RouteConstraintsVersion', 'RouteChoice', 'RouteReviewRequest']) require('../../' + name);
   for (const name of ['CareerExperiment', 'CareerExperimentVersion', 'CareerPlanVersion', 'CareerExperimentReview', 'CareerReminder']) require('../../' + name);
+  await require('../../PricingPlan').sync();
+  await require('../../User').sync();
+  await require('../../migrations/20261203020000-pil04-professional-profile.cjs').up(sequelize.getQueryInterface(), require('sequelize').DataTypes);
   await sequelize.sync();
   const rights = require('../../utils/dataRights');
   const { processDeletion } = require('../../utils/deletionProcessor');
@@ -55,6 +58,35 @@ test('ES-23 PostgreSQL: migration, ownership, concurrent publication/deletion, r
   const addUser = () => User.create({ name: 'Synthetic', email: `${randomBytes(6).toString('hex')}@example.invalid`,
     password: 'synthetic-not-a-real-password', active: true, role: 'user' });
   const grant = user => Consent.create({ UserId: user.id, purpose: 'professional_bridge', scope: 'default', status: 'granted', version: 1, decidedAt: new Date() });
+  await t.test('PIL-04/05: exportación, purga y reaplicación tras restaurar el perfil cifrado', async () => {
+    const profile = require('../../utils/professionalProfile');
+    const Profile = require('../../ProfessionalProfile');
+    const own = await addUser();
+    const other = await addUser();
+    const data = { expectedVersion: 0, summary: 'Resumen privado propio', claims: [] };
+    const results = await Promise.allSettled([profile.save(own.id, data), profile.save(own.id, data)]);
+    assert.equal(results.filter(result => result.status === 'fulfilled').length, 1);
+    assert.equal(results.find(result => result.status === 'rejected').reason.code, 'profile_conflict');
+    await profile.save(other.id, { ...data, summary: 'CANARY PERFIL AJENO' });
+    const record = await Profile.findOne({ where: { UserId: own.id } });
+    assert.match(record.content, /^v2:/);
+    const [rls] = await sequelize.query('SELECT relrowsecurity FROM pg_class WHERE oid = \'"ProfessionalProfiles"\'::regclass', { type: 'SELECT' });
+    assert.equal(rls.relrowsecurity, true);
+    const exported = await rights.preview(own.id, { type: 'personal', locale: 'es' });
+    assert.deepEqual(exported.data.professionalProfile.map(item => item.content.summary), [data.summary]);
+    assert.doesNotMatch(JSON.stringify(exported.data), /CANARY PERFIL AJENO/);
+    const request = await rights.requestDeletion(own.id);
+    await assert.rejects(profile.read(own.id), error => error.code === 'profile_forbidden');
+    await processDeletion(request.id, { quiescent: true });
+    assert.equal(await Profile.count({ where: { UserId: own.id } }), 0);
+    assert.equal(await Profile.count({ where: { UserId: other.id } }), 1);
+    // Simula restaurar la fila previa conservando el registro de eliminación.
+    await Profile.create({ UserId: own.id, version: record.version, content: record.content });
+    await assert.rejects(profile.read(own.id), error => error.code === 'profile_forbidden');
+    await processDeletion(request.id, { quiescent: true, replay: true });
+    assert.equal(await Profile.count({ where: { UserId: own.id } }), 0);
+    assert.equal((await profile.read(other.id)).summary, 'CANARY PERFIL AJENO');
+  });
   async function waitForLock(table) {
     const deadline = Date.now() + 5000;
     do {
@@ -245,6 +277,8 @@ test('ES-23 PostgreSQL: migration, ownership, concurrent publication/deletion, r
     const a = await addUser(); const b = await addUser();
     const body = (title) => ({ payload: { title, situation: 's', responsibility: { text: 'r' }, actions: [{ text: 'a' }], delivered: { text: 'd' }, observedEffect: { known: false } }, status: 'confirmed', requestId: `pg-ev-${randomBytes(6).toString('hex')}` });
     const kept = await evidence.create(a.id, body('Evidencia A'));
+    const decisions = [{ skillKey: 'comunicacion', labels: { es: 'Comunicación', en: 'Communication' }, quote: 'Evidencia A', rationale: 'Capacidad aceptada por A' }];
+    await EvidenceVersion.update({ capabilityDecisions: encriptarV2(JSON.stringify(decisions)) }, { where: { EvidenceId: kept.id } });
     const removed = await evidence.create(a.id, body('Evidencia A borrada'));
     await evidence.remove(a.id, removed.id);
     await evidence.create(b.id, body('B EVIDENCE CANARY'));
@@ -253,6 +287,7 @@ test('ES-23 PostgreSQL: migration, ownership, concurrent publication/deletion, r
     const p = await rights.preview(a.id, { type: 'personal', locale: 'es' });
     assert.deepEqual(p.data.evidence.map((e) => e.id), [kept.id]); // la borrada no aparece
     assert.deepEqual(p.data.evidenceVersions.map((v) => v.payload.title), ['Evidencia A']); // descifrada y sin la versión vaciada de la borrada
+    assert.deepEqual(p.data.evidenceVersions[0].capabilityDecisions, decisions);
     assert.doesNotMatch(JSON.stringify(p.data), /B EVIDENCE CANARY|borrada/);
     const request = await rights.requestDeletion(a.id);
     await processDeletion(request.id, { quiescent: true });

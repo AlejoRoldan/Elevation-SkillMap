@@ -66,6 +66,133 @@ const evBody = (over = {}, status = 'confirmed') => ({
 });
 const promptOf = (calls, i = 0) => calls[i].messages[0].content;
 
+test('PIL-04: el perfil privado guarda solo vínculos verificados y conserva las afirmaciones que requieren revisión', async (t) => {
+  const { provider, add, state } = setup();
+  add('User', { id: U.id, role: 'user', active: true });
+  add('User', { id: V.id, role: 'user', active: true });
+  const request = await startApp(t);
+  const path = '/api/user/professional-profile';
+  const save = (actor, expectedVersion, summary, claims) => request('PUT', path, { ...actor, body: { expectedVersion, summary, claims } });
+  assert.equal((await request('GET', path)).status, 401);
+  const empty = await request('GET', path, U);
+  assert.deepEqual([empty.status, empty.body], [200, { version: 0, summary: '', claims: [], sources: [] }]);
+  assert.equal(empty.headers.get('cache-control'), 'no-store');
+  assert.equal((await request('GET', path, ADMIN)).status, 403);
+
+  await publishCatalog(request);
+  for (const actor of [U, V]) {
+    assert.equal((await request('PUT', '/api/consents/evidence_ai', { ...actor, body: { status: 'granted' } })).status, 200);
+  }
+  provider.out = [{ skillKey: 'comunicacion', quote: 'Coordiné la entrega de cajas', rationale: 'Describe coordinación.' }];
+  async function confirmed(actor) {
+    const record = await post(request, actor, '/api/evidence', evBody({ title: 'Entrega con retraso', responsibility: { text: 'Coordiné la entrega de cajas' } }));
+    const evidenceId = record.body.id;
+    const capabilityPath = `/api/evidence/${evidenceId}/capabilities`;
+    const proposal = await post(request, actor, capabilityPath + '/proposals', { version: 1, locale: 'es' });
+    const { label: _label, ...candidate } = proposal.body.proposals[0];
+    assert.equal((await post(request, actor, capabilityPath + '/accept', { version: 1, ...candidate })).status, 200);
+    return { evidenceId, version: 1, skillKey: candidate.skillKey };
+  }
+  const own = await confirmed(U);
+  const foreign = await confirmed(V);
+  const claim = { id: 'bfa82322-bd61-4114-9fa3-52c57f99ebd5', text: 'Coordiné una entrega con el equipo.', source: own };
+  const unsupported = { ...claim, source: { ...own, skillKey: 'planificacion' } };
+  assert.equal((await save(U, 0, '', [{ ...claim, source: foreign }])).status, 422);
+  assert.equal((await save(U, 0, '', [unsupported])).status, 422);
+  assert.equal((await save(U, 0, '', [{ ...claim, quote: 'inventada' }])).status, 400);
+  const result = await save(U, 0, 'Mi resumen', [claim]);
+  assert.deepEqual([result.status, result.body.version, result.body.claims[0].evidence.quote],
+    [200, 1, 'Coordiné la entrega de cajas']);
+  assert.equal(result.body.sources.length, 1);
+  assert.doesNotMatch(JSON.stringify(result.body), new RegExp(`"evidenceId":${foreign.evidenceId}(?:,|})`));
+  assert.equal((await request('GET', path, V)).body.summary, '');
+  assert.equal((await save(U, 0, 'Resumen antiguo', [])).status, 409);
+
+  const edit = evBody({ title: 'Entrega revisada' });
+  assert.equal((await request('PUT', `/api/evidence/${own.evidenceId}`, { ...U, body: { ...edit, baseVersion: 1 } })).status, 201);
+  const stale = await request('GET', path, U);
+  assert.equal(stale.body.claims[0].text, claim.text);
+  assert.equal(stale.body.claims[0].evidence, null);
+  assert.equal((await save(U, 1, 'Cambio independiente', [claim])).status, 200);
+  assert.equal((await save(U, 2, '', [{ ...claim, text: 'Texto nuevo sin respaldo vigente' }])).status, 422);
+  assert.equal((await save(U, 2, '', [])).status, 200);
+  assert.deepEqual((await request('GET', path, U)).body.claims, []);
+  assert.equal(state.tables.ProfessionalProfile.length, 1);
+});
+
+test('PIL-03: requiere permiso propio, envía solo la evidencia manual elegida y verifica la cita', async (t) => {
+  const { calls, provider, state } = setup();
+  const request = await startApp(t);
+  await publishCatalog(request, ['comunicacion', 'planificacion', 'organizacion']);
+  const source = await post(request, U, '/api/evidence', evBody({
+    responsibility: { text: 'Coordiné la entrega de cajas' },
+    situation: 'Contacto de soporte: contacto@example.invalid',
+    goal: 'META-PRIVADA-CANARY',
+  }));
+  const other = await post(request, U, '/api/evidence', evBody({ title: 'OTRA-EVIDENCIA-CANARY' }));
+  const draft = await post(request, U, '/api/evidence', evBody({}, 'draft'));
+  const sourcePath = `/api/evidence/${source.body.id}/capabilities`;
+  const input = { version: 1, locale: 'es' };
+  await grant(request, U);
+  const denied = await post(request, U, sourcePath + '/proposals', input);
+  assert.deepEqual([denied.status, denied.body.purpose, calls.length], [403, 'evidence_ai', 0]);
+  const allow = (actor, status = 'granted') => request('PUT', '/api/consents/evidence_ai', { ...actor, body: { status } });
+  assert.equal((await allow(U)).status, 200);
+  assert.equal((await allow(V)).status, 200);
+  assert.equal((await post(request, V, sourcePath + '/proposals', input)).status, 404);
+  assert.equal((await post(request, U, `/api/evidence/${draft.body.id}/capabilities/proposals`, input)).status, 422);
+  assert.equal(calls.length, 0);
+  provider.out = [
+    { skillKey: 'comunicacion', quote: 'Coordiné la entrega de cajas', rationale: 'Describe la coordinación de una entrega.' },
+    { skillKey: 'planificacion', quote: 'Compré materiales de construcción', rationale: 'Describe planificación.' },
+    { skillKey: 'organizacion', quote: 'Coordiné la entrega de cajas', rationale: 'Entregó 9000 cajas.' },
+  ];
+  const proposed = await post(request, U, sourcePath + '/proposals', input);
+  assert.equal(proposed.status, 200);
+  assert.deepEqual(proposed.body.proposals.map(p => p.skillKey), ['comunicacion']);
+  assert.match(promptOf(calls), /Coordiné la entrega de cajas/);
+  assert.doesNotMatch(promptOf(calls), /META-PRIVADA-CANARY|contacto@example\.invalid|OTRA-EVIDENCIA-CANARY|CANARY-DIARIO|CANARY-ANIMO/);
+  assert.equal(state.tables.EvidenceVersion.find(row => row.EvidenceId === source.body.id).capabilityDecisions ?? null, null);
+  const { skillKey, quote, token } = proposed.body.proposals[0];
+  const decision = { version: 1, skillKey, quote, token, rationale: 'Organicé la entrega con el equipo.' };
+  assert.equal((await post(request, U, sourcePath + '/accept', { ...decision, quote: 'una cita inventada' })).status, 409);
+  assert.equal((await post(request, U, `/api/evidence/${other.body.id}/capabilities/accept`, decision)).status, 409);
+  assert.equal((await post(request, U, sourcePath + '/accept', decision)).status, 200);
+  assert.equal((await post(request, U, sourcePath + '/accept', { ...decision, rationale: 'Otra edición sin guardar.' })).status, 409);
+  const current = await request('GET', sourcePath, U);
+  assert.deepEqual(current.body.accepted.map(p => [p.skillKey, p.quote, p.rationale]), [[skillKey, quote, decision.rationale]]);
+  assert.equal((await allow(U, 'revoked')).status, 200);
+  assert.deepEqual((await request('GET', sourcePath, U)).body.accepted, []);
+  assert.equal((await allow(U)).status, 200);
+  assert.equal((await post(request, U, sourcePath + '/accept', decision)).status, 409);
+  provider.fail = new Error('synthetic provider failure');
+  assert.equal((await post(request, U, sourcePath + '/proposals', input)).status, 502);
+});
+
+test('PIL-03: editar o borrar la fuente invalida cualquier confirmación pendiente', async (t) => {
+  const { provider, state } = setup();
+  const request = await startApp(t);
+  await publishCatalog(request);
+  const base = evBody({ delivered: { text: 'Entregué el inventario actualizado' } });
+  const created = await post(request, U, '/api/evidence', base);
+  const evidencePath = `/api/evidence/${created.body.id}`;
+  const sourcePath = evidencePath + '/capabilities';
+  assert.equal((await request('PUT', '/api/consents/evidence_ai', { ...U, body: { status: 'granted' } })).status, 200);
+  provider.out = [{ skillKey: 'planificacion', quote: 'Entregué el inventario actualizado', rationale: 'Dejó un inventario al día.' }];
+  const generate = (version) => post(request, U, sourcePath + '/proposals', { version, locale: 'en' });
+  const proposed = await generate(1);
+  const { label, ...proposal } = proposed.body.proposals[0];
+  assert.equal(label, 'Skill planificacion');
+  assert.equal((await request('PUT', evidencePath, { ...U, body: { ...evBody({ delivered: base.payload.delivered }), baseVersion: 1 } })).status, 201);
+  assert.equal((await post(request, U, sourcePath + '/accept', { version: 1, ...proposal })).status, 409);
+  assert.deepEqual((await request('GET', sourcePath, U)).body.accepted, []);
+  const { label: _label, ...next } = (await generate(2)).body.proposals[0];
+  assert.equal((await post(request, U, sourcePath + '/accept', { version: 2, ...next })).status, 200);
+  assert.equal((await request('DELETE', evidencePath, U)).status, 200);
+  assert.equal((await post(request, U, sourcePath + '/accept', { version: 2, ...next })).status, 404);
+  assert.ok(state.tables.EvidenceVersion.every(row => row.capabilityDecisions === null));
+});
+
 test('ES-28 propuesta A: borrador desde el chat con citas reales; no guarda nada y solo lee los mensajes de la persona', async (t) => {
   const { state, calls, provider, turn } = setup();
   const request = await startApp(t);

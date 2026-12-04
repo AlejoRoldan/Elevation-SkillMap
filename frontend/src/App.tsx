@@ -42,6 +42,7 @@ const ResumesPage = lazy(() => import('./context/resume/ResumesPage').then(m => 
 const ResumeUpdatePage = lazy(() => import('./context/resume/ResumeUpdatePage').then(m => ({ default: m.ResumeUpdatePage })))
 const ResumeSkillsPage = lazy(() => import('./evidence/ResumeSkillsPage').then(m => ({ default: m.ResumeSkillsPage })))
 const EvidenceListPage = lazy(() => import('./pages/EvidencePages.tsx').then(m => ({ default: m.EvidenceListPage })))
+const ProfilePage = lazy(() => import('./professional-profile/ProfilePage').then(m => ({ default: m.ProfilePage })))
 const EvidenceDetailPage = lazy(() => import('./pages/EvidencePages.tsx').then(m => ({ default: m.EvidenceDetailPage })))
 const EvidenceCreatePage = lazy(() => import('./pages/EvidencePages.tsx').then(m => ({ default: m.EvidenceCreatePage })))
 const EvidenceEditPage = lazy(() => import('./pages/EvidencePages.tsx').then(m => ({ default: m.EvidenceEditPage })))
@@ -142,6 +143,7 @@ export default function App() {
         <Route path="/app/progress"     element={<UserProgress />} />
         <Route path="/app/dashboard"    element={<SpaceSession><UserDashboard /></SpaceSession>} />
         <Route path="/app/evidence" element={<EvidenceListPage />} />
+        <Route path="/app/professional-profile" element={import.meta.env.VITE_ENABLE_PROFESSIONAL_PROFILE === 'true' ? <ProfilePage /> : <Navigate to="/app/evidence" replace />} />
         <Route path="/app/evidence/new" element={<EvidenceCreatePage />} />
         <Route path="/app/evidence/resume-skills" element={<ResumeSkillsPage />} /> {/* ES-110 — habilidades de la hoja de vida */}
         <Route path="/app/evidence/:id" element={<EvidenceDetailPage />} />
