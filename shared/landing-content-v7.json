@@ -618,5 +618,65 @@
     "key": "landing.portada.footer.terms",
     "es": "Términos de uso",
     "en": "Terms of use"
+  },
+  {
+    "key": "landing.portada.journey.s1.short",
+    "es": "Habla con un asistente de IA o escribe en tu diario privado.",
+    "en": "Talk with an AI assistant or write in your private journal."
+  },
+  {
+    "key": "landing.portada.journey.s1.limit",
+    "es": "La IA siempre aparece señalada como IA.",
+    "en": "The AI is always labelled as AI."
+  },
+  {
+    "key": "landing.portada.journey.s2.short",
+    "es": "Describe una situación real y confírmala.",
+    "en": "Describe a real situation and confirm it."
+  },
+  {
+    "key": "landing.portada.journey.s2.limit",
+    "es": "Puedes borrarla; las que vienen del chat no se pueden editar.",
+    "en": "You can delete it; evidence from the chat cannot be edited."
+  },
+  {
+    "key": "landing.portada.journey.s3.short",
+    "es": "Ve tus capacidades como un relieve.",
+    "en": "See your capabilities as a relief map."
+  },
+  {
+    "key": "landing.portada.journey.s3.limit",
+    "es": "El nivel no certifica y lo plano no es un déficit.",
+    "en": "The level does not certify, and flat ground is not a deficit."
+  },
+  {
+    "key": "landing.portada.journey.s4.short",
+    "es": "Elige qué pasa al lado profesional.",
+    "en": "Choose what goes to the professional side."
+  },
+  {
+    "key": "landing.portada.journey.s4.limit",
+    "es": "Para una revisión, autorizas qué evidencias se ven.",
+    "en": "For a review, you authorise which evidence is seen."
+  },
+  {
+    "key": "landing.portada.journey.s5.short",
+    "es": "Compara rutas y anota un experimento corto.",
+    "en": "Compare routes and note a short experiment."
+  },
+  {
+    "key": "landing.portada.journey.s5.limit",
+    "es": "Sin porcentajes ni promesas de empleo. Los recordatorios todavía no existen.",
+    "en": "No percentages and no job promises. Reminders do not exist yet."
+  },
+  {
+    "key": "landing.portada.journey.more",
+    "es": "Ver más",
+    "en": "See more"
+  },
+  {
+    "key": "landing.portada.journey.less",
+    "es": "Ver menos",
+    "en": "See less"
   }
 ]

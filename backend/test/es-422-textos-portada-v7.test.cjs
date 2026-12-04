@@ -12,7 +12,7 @@ const added = catalog.slice(catalog.findIndex((entry) => entry.key === 'landing.
 test('ES-422: los textos nuevos están en ES y EN, sin claves repetidas ni prefijos de iteración, dentro de los límites del servidor', () => {
   assert.equal(new Set(catalog.map((e) => e.key)).size, catalog.length);
   for (const key of SAMPLE) assert.ok(by.has(key), key);
-  assert.equal(added.length, 124);
+  assert.equal(added.length, 136); // ES-441: +12 (resumen, límite y ver más/menos del recorrido)
   for (const { key, es, en } of added) {
     assert.match(key, /^landing\.portada\./);
     assert.doesNotMatch(key, /\.v[0-9]\b|portada\.portada|landing\.portada\.landing/, key);
@@ -57,7 +57,7 @@ test('ES-422 (QA492-3): los textos de la v7 van en su propio archivo y la entrad
   const root = path.join(__dirname, '..', '..');
   const base = require('../../shared/landing-content.json');
   const v7 = require('../../shared/landing-content-v7.json');
-  assert.equal(v7.length, 124);
+  assert.equal(v7.length, 136);
   assert.deepEqual(base.filter((e) => v7.some((n) => n.key === e.key)), []);
   assert.equal(base.length + v7.length, catalog.length);
   assert.doesNotMatch(fs.readFileSync(path.join(root, 'frontend/src/content/landingContent.ts'), 'utf8'), /landing-content-v7/);
