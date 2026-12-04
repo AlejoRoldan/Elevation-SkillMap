@@ -22,6 +22,7 @@ const PURPOSES = Object.freeze({
   insights_chat: { required: false },
   insights_diary: { required: false },
   insights_resume: { required: false },
+  evidence_ai: { required: false }, // PIL-03: analizar exclusivamente la evidencia manual que la persona elija.
   // ES-175 (HU-P24): autorizar a UN revisor a ver material que la persona marcó y a que su revisión pueda ser objetada. Ligado al revisor por el alcance `reviewer-<id>`; separado de facilitator_sharing.
   professional_review: { required: false },
   // ES-173 (HU-P22): guardar MI opinión sobre el piloto (catálogo cerrado, sin texto libre). Separado de `research`: opinar no autoriza otros usos. Retirar la respuesta la BORRA; revocar el permiso no la borra pero impide enviar y sacarla en agregados.
@@ -37,7 +38,7 @@ const DEFAULT_SCOPE = 'default';
 const STATUSES = Object.freeze(['granted', 'revoked']);
 // Versión de política exigida por propósito: un «granted» con versión anterior deja de valer (hay que volver a consentir).
 const REQUIRED_VERSION = Object.freeze({
-  necessary: 1, professional_bridge: 1, facilitator_sharing: 1, research: 1, notifications: 1, therapist_sharing: 1, resume_ai_reading: 1, insights_chat: 1, insights_diary: 1, insights_resume: 1, professional_review: 1, pilot_feedback: 1,
+  necessary: 1, professional_bridge: 1, facilitator_sharing: 1, research: 1, notifications: 1, therapist_sharing: 1, resume_ai_reading: 1, insights_chat: 1, insights_diary: 1, insights_resume: 1, evidence_ai: 1, professional_review: 1, pilot_feedback: 1,
 });
 
 class ConsentRequiredError extends Error {
@@ -121,6 +122,7 @@ async function setConsent(userId, purpose, status, scope = DEFAULT_SCOPE) {
       if (status === 'revoked' && String(purpose).startsWith('insights_')) await require('./careerContext').markSourceRevoked(userId, purpose, transaction);
       // ES-296: lo mismo para la EVIDENCIA (ES-27) confirmada con origen del chat: retirar insights_chat la marca «para revisión» y deja de viajar al motor hasta que la persona la reconfirme.
       if (status === 'revoked' && String(purpose).startsWith('insights_')) await require('./evidence').markSourceRevoked(userId, purpose, transaction);
+      if (purpose === 'evidence_ai' && status === 'revoked') await require('./evidenceCapabilities').revoke(userId, transaction);
       // ES-88: revocar el puente invalida, en la misma transacción, los jobs de análisis de IA y las candidatas de la persona (worker de ES-84).
       if (purpose === 'professional_bridge' && status === 'revoked') await require('./aiJobs').invalidateForUser(userId, 'consent_revoked', transaction);
       await transaction.commit();

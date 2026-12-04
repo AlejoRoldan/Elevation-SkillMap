@@ -12,6 +12,7 @@ const router = express.Router();
 const evidence = require('../utils/evidence');
 const aiProposals = require('../utils/aiProposals');
 const { proposeEvidence } = require('../utils/evidenceProposal');
+const capabilities = require('../utils/evidenceCapabilities');
 
 router.use((req, res, next) => {
   res.set('Cache-Control', 'no-store');
@@ -36,6 +37,16 @@ const handle = (fn) => async (req, res) => {
 };
 
 const idOf = (req) => (/^[0-9]{1,9}$/.test(req.params.id) ? Number(req.params.id) : 0);
+
+router.get('/:id/capabilities', handle(async (req, res) => {
+  res.json(await capabilities.list(req.user.id, idOf(req), req.query.locale));
+}));
+router.post('/:id/capabilities/proposals', handle(async (req, res) => {
+  res.json(await capabilities.propose(req.user.id, idOf(req), req.body));
+}));
+router.post('/:id/capabilities/accept', handle(async (req, res) => {
+  res.json(await capabilities.accept(req.user.id, idOf(req), req.body, req.query.locale));
+}));
 
 // ES-28: borrador de evidencia propuesto por la IA desde turnos del chat. No guarda nada; la persona lo confirma con POST /api/evidence.
 router.post('/proposals', handle(async (req, res) => {

@@ -11,10 +11,12 @@ import { Banner, Button, Card, CheckField, Chip, Dialog, ScaleField } from '../c
 import { Notice } from '../space/PersonScreen'
 import { EvidenceContent } from '../evidence/EvidenceContent'
 import { EvidenceFormFields } from '../evidence/FormFields'
+import { CapabilityPanel } from '../evidence/CapabilityPanel'
 import { registerEvidenceGuard } from '../evidence/navigationGuard'
 import { readEvidenceToken, useEvidenceToken } from '../evidence/session'
 
 const backend = import.meta.env.VITE_BACKEND_URL ?? (import.meta.env.DEV ? 'http://localhost:8080' : '')
+const capabilitiesEnabled = import.meta.env.VITE_ENABLE_EVIDENCE_CAPABILITIES === 'true'
 const statusOf = (error: unknown) => error instanceof EvidenceError ? error.status : 503
 function ReadError({ status, retry }: { status: number; retry?: () => void }) {
   const { t } = useLanguage()
@@ -69,7 +71,10 @@ export function EvidenceListPage() {
   const shown = state.rows ? state.rows.filter(row => filter === 'all' || row.status === filter) : []
   const asking = state.rows?.find(row => row.id === confirmId)
   return <EvidenceShell title={t('evidence.title')} lead={t('evidence.intro')}>
-    <div className="pg-actions"><Link className="cg-btn" to="/app/evidence/new">{t('evidence.new')}</Link></div>
+    <div className="pg-actions">
+      <Link className="cg-btn" to="/app/evidence/new">{t('evidence.new')}</Link>
+      {import.meta.env.VITE_ENABLE_PROFESSIONAL_PROFILE === 'true' && <Link className="cg-linkbtn" to="/app/professional-profile">{t('evidence.profile_link')}</Link>}
+    </div>
     {added > 0 && <Notice text={t('evidence.rs_added_ok').replace('{n}', String(added))}><small className="cg-hint pg-block">{t('evidence.rs_added_help')}</small></Notice>}
     <Notice text={notice} />
     {toReview > 0 && <Banner title={t('evidence.rs_banner_title')}><p>{t('evidence.rs_banner_body')}</p>
@@ -96,6 +101,7 @@ export function EvidenceListPage() {
           </Card>
         })}
       </div> : <p>{t('evidence.filter_none')} <button type="button" className="cg-linkbtn" onClick={() => { setFilter('all'); setFocusAll(true) }}>{t('evidence.filter_show_all')}</button></p>}</> : <p role="status">{t('evidence.empty')}</p> : <p className="cg-hint" role="status">{t('evidence.loading')}</p>}
+    {capabilitiesEnabled && token && token === readEvidenceToken() && <CapabilityPanel key={token} base={backend} token={token} />}
     {/* Fuera de la lista: el diálogo sigue montado mientras se recarga tras borrar. */}
     <Dialog open={confirmId !== null} onClose={cancel} title={t('evidence.delete_title')}
       actions={<>
@@ -121,6 +127,7 @@ export function EvidenceDetailPage() {
   }, [api, id, token, attempt])
   const same = state.token === token && token === readEvidenceToken() && state.id === id
   const data = same ? state.data : undefined
+  const current = data?.versions[0]
   return <EvidenceShell title={t('evidence.detail')}>
     {!token || token !== readEvidenceToken() ? <ReadError status={401} /> : same && state.error ? <ReadError status={state.error} retry={() => { setState({}); setAttempt(v => v + 1) }} />
       : data ? <>
@@ -129,6 +136,8 @@ export function EvidenceDetailPage() {
         <Card as="article" className="pg-card"><h2>{t('evidence.current')}</h2>
           <Metadata row={data.versions[0]} /><OriginBlock row={data.versions[0]} /><EvidenceContent payload={data.versions[0].payload} />
         </Card>
+        {capabilitiesEnabled && current?.status === 'confirmed' && current.authoring === 'person' && !current.fromChat && !current.origin
+          && <CapabilityPanel key={`${token}:${id}:${data.currentVersion}:${lang}`} base={backend} token={token} source={{ id, version: data.currentVersion }} />}
         {data.versions.length > 1 && <details className="pg-details"><summary>{t('evidence.history')}</summary>
           {data.versions.slice(1).map(row => <section className="pg-history" key={row.version}><h2>{t('evidence.previous')}: {row.version}</h2>
             <p>{t(`evidence.${row.status}`)} · <time dateTime={row.createdAt}>{formatDate(row.createdAt, lang)}</time></p><EvidenceContent payload={row.payload} />

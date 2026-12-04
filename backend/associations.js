@@ -15,6 +15,7 @@ const setupAssociations = () => {
   const PlanRequest            = require('./PlanRequest');
   require('./AiJob');          // ES-85 — worker de análisis de IA (registra el modelo para sync y db:drift)
   require('./SkillCandidate'); // ES-85
+  require('./ProfessionalProfile'); // PIL-04 — registra el modelo cifrado en sync y db:drift.
 
   User.hasMany(Message);
   Message.belongsTo(User);
