@@ -25,8 +25,8 @@ test('ES-164: textos ES/EN del filtro, borrar, revisar e incierto, sin promesas 
   assert.equal(evidenceEs['evidence.filter_show_all'], 'Ver todas'); assert.equal(evidenceEn['evidence.filter_show_all'], 'Show all')
   assert.equal(evidenceEs['evidence.delete_body'], 'Se borra con todas sus versiones. Los niveles que registraste sobre ella quedan sin respaldo. No se puede deshacer.')
   assert.equal(evidenceEn['evidence.delete_body'], 'It is deleted with all its versions. Any levels you recorded on it are left without support. This cannot be undone.')
-  assert.equal(evidenceEs['evidence.review_effect'], 'Al confirmar, esta versión queda como respaldo de tu nivel.')
-  assert.equal(evidenceEn['evidence.review_effect'], 'Once confirmed, this version supports your level.')
+  assert.equal(evidenceEs['evidence.review_effect'], 'Guardarás esta versión como confirmada.')
+  assert.equal(evidenceEn['evidence.review_effect'], 'This version will be saved as confirmed.')
   assert.equal(evidenceEs['evidence.uncertain_write'], 'Tu texto sigue aquí. Reintenta y no se duplica.')
   assert.equal(evidenceEn['evidence.uncertain_write'], 'Your text is still here. Retry and it will not be duplicated.')
   // la línea de revisión no promete un nivel concreto
@@ -34,8 +34,9 @@ test('ES-164: textos ES/EN del filtro, borrar, revisar e incierto, sin promesas 
   for (const key of Object.keys(evidenceEs)) assert.ok(evidenceEn[key], `falta EN para ${key}`)
 })
 
-test('ES-164: la línea «queda como respaldo de tu nivel» va sobre el aviso de la revisión', () => {
-  assert.match(page, /<p>\{l\('review_effect'\)\}<\/p><Banner title=\{l\('warning'\)\} \/>/) // ES-308 (PR 2): el aviso es un <Banner> de Cartografía; mismo orden (efecto primero, advertencia después)
+test('ES-164: el efecto de confirmar va sobre el aviso de la revisión y describe la acción', () => {
+  assert.match(page, /<p id="evidence-confirm-help">\{l\('review_effect'\)\}<\/p><Banner title=\{l\('warning'\)\} \/>/)
+  assert.match(page, /<Button disabled=\{!reviewed\} aria-describedby="evidence-confirm-help"/)
 })
 
 test('ES-164: el mensaje de resultado incierto del editor se anuncia UNA vez (role=alert); role=status solo para «Guardando…»', () => {
