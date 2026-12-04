@@ -4,6 +4,8 @@ import { registerCopy } from '../i18n/lazyCopy.ts'
 
 export const dashboardEs: Record<string, string> = {
   dash_title: 'Mi panel',
+  dash_evidence_start_title: 'Registra una experiencia',
+  dash_evidence_start_help: 'Cuenta algo que hiciste. Puedes guardar un borrador y volver más tarde.',
   dash_mood_title: 'Estado emocional', dash_arrive: '¿Cómo llegas hoy?', dash_register: 'Registrar mi estado', dash_checked: '✓ Ya registraste tu estado de hoy',
   dash_progress: 'Tu progreso', dash_sessions_week: 'sesiones esta semana', dash_trend: 'Tendencia emocional',
   dash_upcoming: 'Próxima sesión', dash_live: 'Sesión en curso', dash_with: 'Con', dash_join: 'Entrar a la videollamada', dash_soon: 'La sesión está por comenzar',
@@ -16,6 +18,8 @@ export const dashboardEs: Record<string, string> = {
 }
 export const dashboardEn: Record<string, string> = {
   dash_title: 'My dashboard',
+  dash_evidence_start_title: 'Record an experience',
+  dash_evidence_start_help: 'Describe something you did. You can save a draft and come back later.',
   dash_mood_title: 'Emotional state', dash_arrive: 'How are you arriving today?', dash_register: 'Log my state', dash_checked: '✓ Check-in done for today',
   dash_progress: 'Your progress', dash_sessions_week: 'sessions this week', dash_trend: 'Emotional trend',
   dash_upcoming: 'Upcoming session', dash_live: 'Session live', dash_with: 'With', dash_join: 'Join videocall', dash_soon: 'Session starting soon',

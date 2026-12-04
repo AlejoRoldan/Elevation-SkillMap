@@ -13,7 +13,8 @@ test('ES-372: /app/onboarding es de la zona participante y solo el rol user entr
 })
 
 test('ES-372: el enlace «Mi contexto» solo se pinta si el rol entra a la zona participante; sin rol legible se asume user', () => {
-  assert.match(page, /\{canEnter\(storedRole\(\), 'participant'\) && <Link className="pc-link context-dashboard-link" to="\/app\/onboarding">\{t\('context_link'\)\}<\/Link>\}/)
+  assert.match(page, /const isParticipant = canEnter\(storedRole\(\), 'participant'\)/)
+  assert.match(page, /\{isParticipant && <Link className="pc-link context-dashboard-link" to="\/app\/onboarding">\{t\('context_link'\)\}<\/Link>\}/)
   assert.match(page, /const storedRole = \(\): Role => \{ try \{ const value = localStorage\.getItem\('elevation_role'\); return value === 'admin' \|\| value === 'superadmin' \|\| value === 'therapist' \|\| value === 'board' \? value : 'user' \} catch \{ return 'user' \} \}/)
   assert.doesNotMatch(page, /<nav className="pc-links"[^>]*>\s*<Link className="pc-link context-dashboard-link"/)
 })
