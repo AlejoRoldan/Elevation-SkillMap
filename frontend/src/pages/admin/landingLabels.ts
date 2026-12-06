@@ -207,6 +207,7 @@ const parts: Record<string, Label> = {
   cta_demo: { es: 'Botón ver la demostración', en: 'See-the-demo button' },
   chip_nonclinical: { es: 'Sello «no clínico»', en: '«Non-clinical» tag' },
   chip_nojob: { es: 'Sello «sin promesa de empleo»', en: '«No job promise» tag' },
+  adults: { es: 'Aviso de mayores de 18 años', en: 'Over-18 notice' },
   flag: { es: 'Rótulo de la bandera', en: 'Flag label' },
   relief_alt: { es: 'Texto alternativo de la ilustración', en: 'Illustration alt text' },
   group: { es: 'Nombre del grupo de controles', en: 'Control group name' },

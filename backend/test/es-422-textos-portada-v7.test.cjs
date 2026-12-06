@@ -12,7 +12,7 @@ const added = catalog.slice(catalog.findIndex((entry) => entry.key === 'landing.
 test('ES-422: los textos nuevos están en ES y EN, sin claves repetidas ni prefijos de iteración, dentro de los límites del servidor', () => {
   assert.equal(new Set(catalog.map((e) => e.key)).size, catalog.length);
   for (const key of SAMPLE) assert.ok(by.has(key), key);
-  assert.equal(added.length, 136); // ES-441: +12 (resumen, límite y ver más/menos del recorrido)
+  assert.equal(added.length, 137); // ES-441: +12 (resumen, límite y ver más/menos del recorrido); ES-443: +1 (frase de mayores de 18)
   for (const { key, es, en } of added) {
     assert.match(key, /^landing\.portada\./);
     assert.doesNotMatch(key, /\.v[0-9]\b|portada\.portada|landing\.portada\.landing/, key);
@@ -22,9 +22,10 @@ test('ES-422: los textos nuevos están en ES y EN, sin claves repetidas ni prefi
   }
 });
 
-test('ES-422: la frase de mayores de 18 no se publica todavía (espera a ES-409)', () => {
-  assert.equal(by.has('landing.portada.adults'), false);
-  for (const { key, es, en } of added) assert.doesNotMatch(`${es} ${en}`, /\b18\b/, key);
+test('ES-422/ES-443: la frase de mayores de 18 es la única que menciona 18, en ES y EN (texto del diseño aprobado el 6-dic)', () => {
+  assert.equal(by.get('landing.portada.adults').es, 'El piloto es solo para mayores de 18 años.');
+  assert.equal(by.get('landing.portada.adults').en, 'The pilot is only for people 18 or older.');
+  for (const { key, es, en } of added) if (key !== 'landing.portada.adults') assert.doesNotMatch(`${es} ${en}`, /18/, key);
 });
 
 test('ES-422: la portada actual no cambia — las respuestas vigentes de preguntas frecuentes conservan su texto', () => {
@@ -48,7 +49,7 @@ test('ES-422: el servidor publica los textos nuevos y solo superadministración 
   assert.equal((await request('PUT', '/api/landing-content', { role: 'admin', body })).status, 403);
   assert.equal((await request('PUT', '/api/landing-content', { role: 'superadmin', body })).status, 200);
   assert.equal((await request('GET', '/api/landing-content?lang=es')).body[body.key], body.value);
-  assert.equal((await request('PUT', '/api/landing-content', { role: 'superadmin', body: { ...body, key: 'landing.portada.adults' } })).status, 400, 'la clave omitida no se acepta');
+  assert.equal((await request('PUT', '/api/landing-content', { role: 'superadmin', body: { ...body, key: 'landing.portada.no_existe' } })).status, 400, 'una clave fuera del catálogo no se acepta');
 });
 
 test('ES-422 (QA492-3): los textos de la v7 van en su propio archivo y la entrada del frontend no los importa', () => {
@@ -57,7 +58,7 @@ test('ES-422 (QA492-3): los textos de la v7 van en su propio archivo y la entrad
   const root = path.join(__dirname, '..', '..');
   const base = require('../../shared/landing-content.json');
   const v7 = require('../../shared/landing-content-v7.json');
-  assert.equal(v7.length, 136);
+  assert.equal(v7.length, 137);
   assert.deepEqual(base.filter((e) => v7.some((n) => n.key === e.key)), []);
   assert.equal(base.length + v7.length, catalog.length);
   assert.doesNotMatch(fs.readFileSync(path.join(root, 'frontend/src/content/landingContent.ts'), 'utf8'), /landing-content-v7/);

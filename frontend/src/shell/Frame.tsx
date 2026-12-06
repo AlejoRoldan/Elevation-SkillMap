@@ -10,7 +10,7 @@ import { NavDrawer, type DrawerGroup, type NavDrawerProps } from './NavDrawer'
 import { onDrawerClose, onDrawerRequest } from './drawerExtra'
 import type { NavGroup } from './navGroups'
 import { useShellCopy } from './useShellCopy'
-import { useNarrowHeader } from './narrowHeader'
+import { useLargeTextHeader, useNarrowHeader } from './narrowHeader'
 import { leaveBlocked } from './leaveGuard'
 import './shell.css'
 
@@ -86,7 +86,7 @@ export type FrameProps = {
 
 /** Marco genérico. El tema se fija en claro mientras las pantallas de contenido no migren a los tokens `--cg-*`. */
 export function Frame({ brand, brandLabel, brandTo = '/', nav, account, preferences, sidebar, footer = true, header = true, mainClassName = '', theme = 'light', mobileOrder = false, drawer, sidebarWide = false, children }: FrameProps) {
-  const { c } = useShellCopy(); const { pathname } = useLocation(); const narrow = useNarrowHeader() && mobileOrder; const compact = useNarrowHeader() && !!drawer
+  const { c } = useShellCopy(); const { pathname } = useLocation(); const narrow = useNarrowHeader() && mobileOrder; const largeText = useLargeTextHeader(!!drawer?.guest); const compact = (useNarrowHeader() || largeText) && !!drawer
   const [drawerOpen, setDrawerOpen] = useState(false); const menuButton = useRef<HTMLButtonElement>(null)
   // Botón que abrió el cajón (el «☰ Menú» del encabezado, o el de la barra de una pantalla sin encabezado, como el chat: drawerExtra.requestDrawer): recibe el foco al cerrar.
   const drawerOpener = useRef<HTMLElement | null>(null)

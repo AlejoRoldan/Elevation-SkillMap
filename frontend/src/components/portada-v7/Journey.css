@@ -11,12 +11,16 @@
 .v7 .v7-stop__num { display: inline-grid; place-items: center; width: 2.3rem; height: 2.3rem; flex: none; border-radius: 50%; border: 1px solid var(--v7-ind); font: 600 1rem var(--v7-font-body); color: var(--v7-ind); }
 .v7 .v7-stop { display: flex; flex-direction: column; min-width: 0; }
 .v7 .v7-stop--open { border-color: var(--v7-ind2); box-shadow: 0 0 0 1px var(--v7-ind2); }
-.v7 .v7-stop__head { display: flex; gap: 0.75rem; align-items: center; }
+/* ES-443: la etiqueta «En preparación» va sobre el título (entre el número y el título) */
+.v7 .v7-stop__head { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.75rem; align-items: center; }
+.v7 .v7-stop__head .v7-stop__num { grid-row: 1 / span 2; }
+.v7 .v7-stop__head .v7-badge { grid-column: 2; align-self: end; margin: 0 0 0.25rem; justify-self: start; }
+.v7 .v7-stop__head h3 { grid-column: 2; }
 .v7 .v7-stop__head h3 { margin: 0; }
-.v7 .v7-stop .v7-badge { align-self: flex-start; margin-top: 0.6rem; }
 .v7 .v7-stop p.v7-stop__short { margin: 0.7rem 0 0; font-size: 1.05rem; }
-.v7 .v7-stop p.v7-stop__limit { margin: 0.7rem 0 0.6rem; color: var(--v7-muted); font-size: 0.9rem; }
-.v7 .v7-sec p.v7-stop__unavail { margin: 0.7rem 0 0; padding: 0.6rem 0.8rem; border-radius: 0.8rem; background: var(--v7-soft-gold); font-size: 0.9rem; }
+.v7 .v7-stop p.v7-stop__limit { margin: 0.7rem 0 0.6rem; color: var(--v7-ink); font-size: 0.9rem; } /* ES-443: texto pequeño en tinta */
+/* ES-443: el aviso del catálogo va siempre bajo las tarjetas, separado, a todo el ancho */
+.v7 .v7-sec p.v7-stop__unavail { margin: clamp(1.2rem, 2.4vw, 2rem) 0 0; padding: 0.8rem 1.1rem; border-radius: 1rem; background: var(--v7-soft-gold); font-size: 0.95rem; }
 .v7 .v7-stop__more { align-self: flex-start; min-height: var(--cg-touch); min-width: var(--cg-touch); margin-top: auto; padding: 0; border: 0; background: none; color: var(--v7-ind); font: 600 1rem var(--v7-font-body); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .v7 .v7-stop__more:focus-visible { outline: var(--cg-focus) solid var(--v7-ind2); outline-offset: 3px; }
 .v7 .v7-detail { display: grid; gap: 0.8rem 2.5rem; margin-top: 0.5rem; scroll-margin: 5.5rem 0 0.75rem; padding: 1.2rem 1.4rem; border-radius: 1.25rem; background: var(--v7-soft-ind); }
@@ -26,7 +30,8 @@
 .v7 .v7-detail p.v7-detail__title { grid-column: 1 / -1; font: 400 1.4rem var(--v7-font-display); }
 @media (min-width: 1101px) {
   .v7 .v7-ladder { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .v7 .v7-stop__head { flex-direction: column; align-items: flex-start; }
+  .v7 .v7-stop__head { display: flex; flex-direction: column; align-items: flex-start; }
+  .v7 .v7-stop__head .v7-badge { align-self: flex-start; margin: 0.5rem 0 0.1rem; }
   .v7 .v7-stop__head h3 { min-height: 2.6em; }
   .v7 .v7-detail { grid-template-columns: 1.4fr 1fr; }
 }

@@ -1,3 +1,6 @@
-.v7 .v7-today { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); column-gap: 2.5rem; margin: 1.2rem 0; padding: 0; border-top: 1px solid var(--v7-line); list-style: none; }
+.v7 .v7-today { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 2.5rem; margin: 1.2rem 0; padding: 0; border-top: 1px solid var(--v7-line); list-style: none; }
 .v7 .v7-today li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.9rem 0; border-bottom: 1px solid var(--v7-line); }
+.v7 .v7-today li { min-height: 4.6rem; flex-wrap: wrap; row-gap: 0.4rem; } /* ES-443: con letra grande en 320 px la insignia baja bajo el texto en vez de desbordar */
 .v7 .v7-today small { display: block; color: var(--v7-muted); }
+/* ES-443: el aviso del piloto va bajo la lista, con espacio */
+.v7 .v7-today + .v7-card { margin-top: clamp(1.6rem, 3vw, 2.8rem); }

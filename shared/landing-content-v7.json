@@ -70,6 +70,11 @@
     "en": "No job promises"
   },
   {
+    "key": "landing.portada.adults",
+    "es": "El piloto es solo para mayores de 18 años.",
+    "en": "The pilot is only for people 18 or older."
+  },
+  {
     "key": "landing.portada.hero.flag",
     "es": "Tu siguiente paso",
     "en": "Your next step"

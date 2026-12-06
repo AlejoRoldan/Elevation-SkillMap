@@ -2,3 +2,8 @@
 .v7 .v7-final { padding: clamp(2.5rem, 7vw, 5rem) clamp(1rem, 4vw, 3rem); border-radius: 1.5rem; background: linear-gradient(var(--v7-veil), var(--v7-veil)), linear-gradient(180deg, var(--sc-top1), var(--sc-mid1) 55%, var(--sc-hor1)); }
 /* ES-439: el cierre también va a todo el ancho; su contenido, en la columna. (% = ancho de la ventana menos los dos márgenes del marco.) */
 .v7 .v7-final { margin-inline: calc(-1 * var(--v7-gutter)); border-radius: 0; padding-inline: max(var(--v7-gutter), calc((100% + 2 * var(--v7-gutter) - var(--cg-wrap)) / 2)); } /* ES-442: a sangre en todos los anchos */
+/* ES-443: la frase de 18+ es una etiqueta como las del héroe; «¿Eres profesional…?» es un enlace discreto (más pequeño, subrayado, tinta) con su propio velo para el contraste. */
+.v7 .v7-final .v7-final__adults { width: fit-content; max-width: 100%; margin: 0 0 .6rem; padding: .3rem .9rem; border: 1px solid var(--v7-line); border-radius: 999px; background: var(--v7-card-a); font: 500 .875rem var(--v7-font-body); }
+.v7 .v7-final .v7-final__pro { position: relative; width: fit-content; max-width: 100%; margin: 0; isolation: isolate; }
+.v7 .v7-final .v7-final__pro::before { content: ""; position: absolute; z-index: -1; inset: -.9rem calc(-1 * min(2.5rem, var(--v7-gutter))); background: radial-gradient(closest-side, var(--v7-velo-t) 0%, var(--v7-velo-t) 55%, transparent 100%); }
+.v7 .v7-final .v7-final__pro a { color: var(--v7-ink); font-size: .95rem; font-weight: 500; text-underline-offset: 4px; }

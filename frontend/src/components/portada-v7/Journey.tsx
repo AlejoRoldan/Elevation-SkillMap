@@ -66,11 +66,10 @@ export function Journey({ text }: { text: (key: string) => string }) {
           <li key={n} className={`v7-card v7-stop${n === 5 ? ' v7-stop--soon' : ''}${open === n ? ' v7-stop--open' : ''}`}>
             <div className="v7-stop__head">
               <span className="v7-stop__num" aria-hidden="true">{n}</span>
+              {n === 5 && <span className="v7-badge v7-badge--soon">{text('landing.status.soon')}</span>}
               <h3 id={`v7-journey-s${n}`}>{t(`journey.s${n}.t`)}</h3>
             </div>
-            {n === 5 && <span className="v7-badge v7-badge--soon">{text('landing.status.soon')}</span>}
             <p className="v7-stop__short">{t(`journey.s${n}.short`)}</p>
-            {n === 5 && !wide && <p className="v7-stop__unavail">{t('routes.unavailable')}</p>}
             <p className="v7-stop__limit">{t(`journey.s${n}.limit`)}</p>
             <button type="button" className="v7-stop__more" aria-expanded={open === n} aria-controls={`v7-journey-d${n}`} aria-describedby={`v7-journey-s${n}`} onClick={() => setOpen(open === n ? null : n)}>
               {t(open === n ? 'journey.less' : 'journey.more')}
@@ -79,7 +78,7 @@ export function Journey({ text }: { text: (key: string) => string }) {
           </li>
         ))}
       </ol>
-      {wide && <p className="v7-stop__unavail"><b aria-hidden="true">5 · {text('landing.status.soon')}.</b> {t('routes.unavailable')}</p>}
+      <p className="v7-stop__unavail"><b aria-hidden="true">5 · {text('landing.status.soon')}.</b> {t('routes.unavailable')}</p>
       {wide && STEPS.map(detail)}
     </section>
   )

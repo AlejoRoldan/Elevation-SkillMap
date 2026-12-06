@@ -21,7 +21,7 @@ test('ES-359 PR3: contenido del cajón = cabecera fija (Menú, nombre y rol, Cer
 })
 
 test('ES-359 PR3: en ≤ 900 px el marco con `drawer` dibuja marca + «☰ Menú» (sin navegación ni preferencias sueltas) y a escritorio queda igual', () => {
-  assert.match(frame, /const compact = useNarrowHeader\(\) && !!drawer/)
+  assert.match(frame, /const compact = \(useNarrowHeader\(\) \|\| largeText\) && !!drawer/) // ES-443: letra grande en la portada pública
   assert.match(frame, /\{compact \? <button/)
   assert.match(frame, /className="cg-menubtn" aria-haspopup="dialog" aria-expanded=\{drawerShown\}/)
   // «atrás» del navegador (cambio de ruta) y salir del modo móvil cierran el cajón, sin setState dentro de un efecto (lint react-hooks/set-state-in-effect)

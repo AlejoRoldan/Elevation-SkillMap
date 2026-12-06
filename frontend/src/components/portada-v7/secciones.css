@@ -13,3 +13,5 @@
 .v7 .v7-sec summary:focus-visible, .v7 .v7-sec a:focus-visible { outline: var(--cg-focus) solid var(--v7-ind2); outline-offset: 3px; }
 .v7 .v7-btn--ghost { background: transparent; color: var(--v7-ind); }
 .v7 .v7-actions { display: flex; flex-wrap: wrap; gap: 0.8rem; margin: 1.2rem 0; }
+/* ES-443: con letra grande en 320 px un título largo (p. ej. el de profesionales) parte la palabra en vez de desbordar */
+.v7 .v7-sec h2 { overflow-wrap: anywhere; }

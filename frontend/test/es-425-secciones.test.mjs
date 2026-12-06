@@ -34,7 +34,7 @@ function load(file) {
 const DIR = 'components/portada-v7/'
 // El mismo `text` que arma el contenedor: resolvedor real de la v7, sin textos guardados.
 const { landingV7Text } = load(resolve(root, 'content/landingV7Content.ts'))
-const section = (name, props) => renderToStaticMarkup(createElement(MemoryRouter, null, createElement(load(resolve(root, `${DIR}${name}.tsx`))[name], { text: (key) => landingV7Text(key, lang), ...props })))
+const section = (name, props) => renderToStaticMarkup(createElement(MemoryRouter, null, createElement(load(resolve(root, `${DIR}${name}.tsx`))[name], { text: (key) => landingV7Text(key, lang), optional: () => '', ...props })))
 const NAMES = ['Journey', 'Privacy', 'Today', 'Professional', 'Faq', 'Closing']
 const escape = (t) => renderToStaticMarkup(createElement('i', null, t)).slice(3, -4)
 const says = (html, key) => assert.ok(html.includes(escape(byKey[key][lang])), `${key} (${lang})`)
@@ -64,6 +64,9 @@ test('ES-425: preguntas usan las respuestas v7 de a1 y a2; el cierre solo ofrece
   assert.ok(!faq.includes(escape(byKey['landing.faq.a1'].es)))
   const open = section('Closing', { professionals: true }), closed = section('Closing', { professionals: false })
   assert.match(open, /href="\/profesionales"/); assert.doesNotMatch(closed, /profesionales/)
+  // ES-443: «¿Eres profesional…?» es un enlace discreto (no un botón) y la frase de 18+ solo sale si la clave existe
+  assert.match(open, /class="v7-final__pro"><a href="\/profesionales"/); assert.doesNotMatch(open, /v7-final__adults/)
+  assert.match(section('Closing', { professionals: false, optional: () => 'FRASE-DE-PRUEBA' }), /<p class="v7-final__adults">FRASE-DE-PRUEBA<\/p>/)
   for (const html of [open, closed]) { assert.match(html, /href="\/login\?mode=register"/); assert.match(html, /href="\/login"/) }
 })
 
@@ -72,7 +75,7 @@ test('ES-425: el contenedor monta cada sección en su hueco y respeta las bander
   assert.match(box, /\n\s*<div id="privacidad"[^\n]*<Privacy text=\{text\} \/>/) // ES-426: la privacidad no depende de ninguna bandera
   assert.match(box, /\{professionals && <div data-slot="profesionales"><Professional text=\{text\} \/>/)
   assert.match(box, /\{trust && <div data-slot="preguntas"><Faq text=\{text\} \/>/)
-  for (const tag of ['<Journey text={text} />', '<Today text={text} />', '<Closing text={text} professionals={professionals} />']) assert.ok(box.includes(tag), tag)
+  for (const tag of ['<Journey text={text} />', '<Today text={text} />', '<Closing text={text} optional={optional} professionals={professionals} />']) assert.ok(box.includes(tag), tag)
   for (const name of NAMES) assert.doesNotMatch(read(`${DIR}${name}.tsx`), />\s*[A-Za-zÁÉÍÓÚáéíóú][^<>{}=()]{3,}<\//, `${name}: sin texto escrito en el JSX`)
   assert.doesNotMatch(read('pages/LandingPage.tsx'), /Journey|Privacy|landingV7Content|landing-content-v7/)
 })

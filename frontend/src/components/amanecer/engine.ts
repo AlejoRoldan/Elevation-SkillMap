@@ -21,7 +21,7 @@ export function rgba(input: string): Rgba {
   cache.set(input, out)
   return out
 }
-function mix(a: string, b: string, t: number) { const A = rgba(a), B = rgba(b); return `rgba(${Math.round(A[0] + (B[0] - A[0]) * t)},${Math.round(A[1] + (B[1] - A[1]) * t)},${Math.round(A[2] + (B[2] - A[2]) * t)},${(A[3] + (B[3] - A[3]) * t).toFixed(3)})` }
+function mix(a: string, b: string, t: number, opacity = 1) { const A = rgba(a), B = rgba(b); return `rgba(${Math.round(A[0] + (B[0] - A[0]) * t)},${Math.round(A[1] + (B[1] - A[1]) * t)},${Math.round(A[2] + (B[2] - A[2]) * t)},${((A[3] + (B[3] - A[3]) * t) * opacity).toFixed(3)})` }
 function fade(c: string, k: number) { const A = rgba(c); return `rgba(${A[0]},${A[1]},${A[2]},${(A[3] * k).toFixed(3)})` }
 const ease = (current: number, target: number, dt: number, k: number) => current + (target - current) * (1 - Math.exp(-dt * k))
 
@@ -34,7 +34,15 @@ export type Scene = {
   stats: () => { frames: number; scheduled: boolean }
 }
 
-export function createScene(canvas: HTMLCanvasElement, options: { stage: Stage; paused: boolean; reducedMotion: boolean; plain?: boolean; rise?: boolean }): Scene | null {
+export type SceneOptions = {
+  stage: Stage; paused: boolean; reducedMotion: boolean; plain?: boolean; rise?: boolean
+  /** ES-443: primer plano (dos lomas con pinos y el tramo del sendero que llega a «Tú estás aquí»). Solo se dibuja cuando el CSS pone `--fg: 1` (escritorio). */
+  foreground?: boolean
+  /** ES-443: y (en la ventana) del borde de arriba de lo que se superpone a la escena; la montaña se baja lo justo para que el primer plano quede por encima. */
+  clearance?: () => number | null
+}
+
+export function createScene(canvas: HTMLCanvasElement, options: SceneOptions): Scene | null {
   const ctx = canvas.getContext('2d')
   if (!ctx) return null
   let paused = options.paused
@@ -48,11 +56,13 @@ export function createScene(canvas: HTMLCanvasElement, options: { stage: Stage; 
   let lengths: number[] = []
   let toNextStep = 0, total = 0
   let colors: Colors | null = null
+  let foreground = false, colorsVersion = 0, layer: HTMLCanvasElement | null = null, layerKey = ''
 
   // Los colores salen de las variables CSS (claro u oscuro). Se leen una vez y al cambiar el tema, no en cada cuadro.
   const readColors = () => {
     const style = getComputedStyle(canvas)
     colors = Object.fromEntries(COLOR_KEYS.map((k) => [k, style.getPropertyValue(cssVariable(k)).trim()])) as Colors
+    colorsVersion++
   }
 
   function buildTrail() {
@@ -77,6 +87,41 @@ export function createScene(canvas: HTMLCanvasElement, options: { stage: Stage; 
     ctx!.beginPath(); ctx!.moveTo(-20, H / sy + 4)
     for (let i = 0; i <= n; i++) ctx!.lineTo(i / n * W + offset, fn(i / n) * H)
     ctx!.lineTo(W + 20, H / sy + 4); ctx!.closePath()
+  }
+
+  // ES-443: primer plano. Dos lomas con pinos grandes y el tramo del sendero que baja hasta «Tú estás aquí» (decorativo, sin datos).
+  // Se pinta en una capa aparte que se rehace solo si cambian el tamaño, el tema o la luz (no en cada cuadro).
+  function paintForeground(g2: CanvasRenderingContext2D, c: Colors, p: number, d: number) {
+    const base = meadow(0.5) * sy, room = 1 - base
+    const loma = (k: number, amp: number, ph: number) => (x: number) => base + room * k + amp * Math.sin(x * 4.2 + ph) + amp * 0.5 * Math.sin(x * 11 + ph * 2)
+    const layers: ReadonlyArray<readonly [(x: number) => number, number, number, number]> = [[loma(0.30, 0.018, 1.2), 0.35, 38, 0.045], [loma(0.66, 0.024, 3.9), 0.75, 27, 0.075]]
+    layers.forEach(([f, depth, count, size], n) => {
+      g2.beginPath(); g2.moveTo(-10, H + 4)
+      for (let i = 0; i <= 90; i++) g2.lineTo(i / 90 * W, f(i / 90) * H)
+      g2.lineTo(W + 10, H + 4); g2.closePath()
+      const g = g2.createLinearGradient(0, H * (base + room * 0.2), 0, H); g.addColorStop(0, mix(c.mead0, c.mead1, p)); g.addColorStop(1, mix(c.meadB0, c.meadB1, p)); g2.fillStyle = g; g2.fill()
+      g2.fillStyle = mix(c.tree0, c.tree1, p, 0.55 + 0.45 * depth)
+      for (let i = 0; i < count; i++) {
+        const x = (i + 0.5 + 0.42 * Math.sin(i * 7.3 + n * 2)) / count
+        if (x > 0.55 && x < 0.80) continue // el sendero y su luz quedan libres
+        const th = size * (0.6 + 0.5 * (Math.sin(i * 12.9 + n) * 0.5 + 0.5)) * H, tx = x * W, ty = f(x) * H + 6 * d
+        g2.beginPath(); g2.moveTo(tx, ty - th); g2.lineTo(tx + th * 0.17, ty - th * 0.55); g2.lineTo(tx + th * 0.08, ty - th * 0.55); g2.lineTo(tx + th * 0.28, ty); g2.lineTo(tx - th * 0.28, ty); g2.lineTo(tx - th * 0.08, ty - th * 0.55); g2.lineTo(tx - th * 0.17, ty - th * 0.55); g2.closePath(); g2.fill()
+      }
+    })
+    const ax = YOU[0] * W, ay = YOU[1] * H * sy, sx0 = W * 0.60, sy0 = H * (base + room * 0.5)
+    g2.save(); g2.lineCap = 'round'; g2.beginPath(); g2.moveTo(sx0, sy0); g2.bezierCurveTo(W * 0.70, H * (base + room * 0.42), W * 0.62, H * (base + room * 0.22), ax, ay)
+    const soft = g2.createLinearGradient(0, sy0, 0, ay); soft.addColorStop(0, fade(c.trail, 0)); soft.addColorStop(0.6, fade(c.trail, 0.28)); g2.strokeStyle = soft; g2.lineWidth = 15 * d; g2.stroke()
+    g2.setLineDash([0.5 * d, 12 * d])
+    const dots = g2.createLinearGradient(0, sy0, 0, ay); dots.addColorStop(0, fade(c.trail, 0)); dots.addColorStop(0.6, fade(c.trail, 1)); g2.strokeStyle = dots; g2.lineWidth = 4.5 * d; g2.stroke(); g2.restore()
+  }
+  function drawForeground(g2: CanvasRenderingContext2D, c: Colors, p: number, d: number) {
+    const key = [W, H, sy.toFixed(3), Math.round(p * 60), colorsVersion].join(':')
+    if (!layer || layerKey !== key) {
+      layer = layer ?? document.createElement('canvas'); layer.width = W; layer.height = H
+      const g = layer.getContext('2d'); if (!g) return
+      g.clearRect(0, 0, W, H); paintForeground(g, c, p, d); layerKey = key
+    }
+    g2.drawImage(layer, 0, 0)
   }
 
   function draw() {
@@ -131,6 +176,7 @@ export function createScene(canvas: HTMLCanvasElement, options: { stage: Stage; 
       g2.beginPath(); g2.moveTo(tx, ty - th); g2.lineTo(tx + th * 0.26, ty); g2.lineTo(tx - th * 0.26, ty); g2.closePath(); g2.fill()
     }
     g2.restore()
+    if (foreground) drawForeground(g2, c, p, d)
     // tu luz: lo que ya puedes respaldar
     if (reach > 0.003) {
       const rx = YOU[0] * W, ry = YOU[1] * H * sy + 10 * d, a = reach * H * 1.55, b = a * 0.26
@@ -196,7 +242,12 @@ export function createScene(canvas: HTMLCanvasElement, options: { stage: Stage; 
     dpr = Math.min(window.devicePixelRatio || 1, DPR_CAP)
     canvas.width = Math.round(box.width * dpr); canvas.height = Math.round(box.height * dpr)
     W = canvas.width; H = canvas.height
-    sy = parseFloat(getComputedStyle(canvas).getPropertyValue('--sy')) || 1
+    const style = getComputedStyle(canvas)
+    sy = parseFloat(style.getPropertyValue('--sy')) || 1
+    foreground = !!options.foreground && style.getPropertyValue('--fg').trim() === '1'
+    // ES-443: con primer plano, la montaña baja lo justo para que las lomas queden por encima de la barra de abajo.
+    const top = foreground ? options.clearance?.() ?? null : null
+    if (top !== null) { const fit = (top - box.top - 0.13 * box.height) / (meadow(0.7) * box.height); if (fit > 0.5 && fit < sy) sy = fit }
     buildTrail()
     if (canRun()) draw() // cambiar el tamaño borra el lienzo
     refresh()

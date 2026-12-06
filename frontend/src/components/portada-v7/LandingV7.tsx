@@ -9,7 +9,7 @@ import { useScrollToHash } from '../portada/useScrollToHash'
 import HeroV7 from './HeroV7'
 import Demostracion from './Demostracion'
 import QueHacemos from './QueHacemos'
-import { landingV7Text } from '../../content/landingV7Content'
+import { landingV7Optional, landingV7Text } from '../../content/landingV7Content'
 import type { LandingLanguage, LandingValues } from '../../content/landingContent'
 import './landing-v7.css'
 import { Journey } from './Journey'
@@ -23,6 +23,7 @@ import './anchos-v7.css' // ES-442: la última, para ganar a las hojas de cada s
 export default function LandingV7({ lang, values }: { lang: LandingLanguage; values: LandingValues | null }) {
   // ES-422: las claves de la v7 viven en landing-content-v7.json (bloque diferido); las compartidas se resuelven como siempre. Los huecos reciben este `text`.
   const text = (key: string) => landingV7Text(key, lang, values)
+  const optional = (key: string) => landingV7Optional(key, lang, values) // ES-443: claves que pueden no estar aún en el catálogo
   const professionals = professionalsEnabled(import.meta.env.VITE_ENABLE_LANDING_PROFESSIONALS)
   const trust = trustFaqEnabled(import.meta.env.VITE_ENABLE_LANDING_TRUST_FAQ)
   useScrollToHash()
@@ -32,7 +33,7 @@ export default function LandingV7({ lang, values }: { lang: LandingLanguage; val
   return (
     <PublicFrame migrated mobileMenu>
       <div className="v7">
-        <HeroV7 text={text} />
+        <HeroV7 text={text} optional={optional} />
         {/* Huecos de las secciones (D–F). Se conservan las anclas enlazadas hoy y las banderas de profesionales y confianza. */}
         <div id="como-funciona" data-slot="como-funciona" tabIndex={-1}><QueHacemos text={text} /></div>
         <div id="ejemplo" data-slot="demostracion" tabIndex={-1}><Demostracion text={text} /></div>
@@ -42,7 +43,7 @@ export default function LandingV7({ lang, values }: { lang: LandingLanguage; val
         <div data-slot="disponible"><Today text={text} /></div>
         {professionals && <div data-slot="profesionales"><Professional text={text} /></div>}
         {trust && <div data-slot="preguntas"><Faq text={text} /></div>}
-        <div data-slot="cierre"><Closing text={text} professionals={professionals} /></div>
+        <div data-slot="cierre"><Closing text={text} optional={optional} professionals={professionals} /></div>
         {/* ES-426: enlaces legales del pie */}
         <p className="v7-legal"><Link to="/privacidad">{text('landing.footer.privacy')}</Link><Link to="/terminos">{text('landing.portada.footer.terms')}</Link><Link to="/manifiesto">{text('landing.portada.footer.manifest')}</Link></p>
       </div>

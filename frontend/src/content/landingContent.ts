@@ -3,6 +3,8 @@ import catalog from '../../../shared/landing-content.json' with { type: 'json' }
 export type LandingLanguage = 'es' | 'en'
 export type LandingValues = Record<string, unknown>
 
+export const hasLandingKey = (key: string) => catalog.some(entry => entry.key === key)
+
 export function landingText(key: string, lang: LandingLanguage, values?: LandingValues | null): string {
   const entry = catalog.find(entry => entry.key === key)
   if (!entry) throw new Error(`Unknown landing content key: ${key}`)

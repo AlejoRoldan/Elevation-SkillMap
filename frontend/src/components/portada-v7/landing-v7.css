@@ -19,6 +19,8 @@
 .cg.cg-frame:has(.v7) > .cg-header .cg-nav a.cg-btn, .cg.cg-frame:has(.v7) .cg-menubtn, .cg.cg-frame:has(.v7) .cg-lang { border-radius: 999px; }
 .cg.cg-frame:has(.v7) .cg-lang { overflow: hidden; }
 .cg.cg-frame:has(.v7) .cg-menubtn { text-transform: none; letter-spacing: 0; }
+/* ES-443: con letra grande la marca (rem) más «Menú» no caben en la píldora de un móvil: la marca se limita al ancho de la pantalla y nada sale de la píldora */
+.cg.cg-frame:has(.v7) > .cg-header[data-compact] .cg-brand { font-size: min(1.7rem, 8.5vw); min-width: 0; }
 .cg.cg-frame:has(.v7) .cg-drawer__h, .cg.cg-frame:has(.v7) .cg-drawer__title { font-family: var(--v7-font-display); text-transform: none; letter-spacing: 0; }
 .v7 { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(3.5rem, 8vw, 6.5rem); min-width: 0; overflow-wrap: break-word; }
 .v7 > [data-slot]:empty { display: none; } /* un hueco sin contenido no ocupa sitio ni separación */
@@ -28,6 +30,8 @@
 @media (max-width: 900px) { .cg.cg-frame:has(.v7) > .cg-header { position: relative; top: 0; border-radius: 1.6rem; } }
 @media (max-width: 600px) { .v7-btn { box-sizing: border-box; width: 100%; } }
 /* ES-426: enlaces legales del pie y área táctil de los enlaces en línea (V7-4). */
-.v7-legal { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1.5rem; margin: 2rem 0 0; font-size: 0.95rem; }
+/* ES-443: los enlaces del pie van alineados con la frase del pie del marco (mismo borde izquierdo), sin separadores sueltos; en móvil, uno por línea. Quedan pegados al cierre, no a un hueco de sección. */
+.v7 > .v7-legal { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 0 1.5rem; margin-top: calc(1.2rem - var(--v7-gap, 3.5rem)); margin-bottom: -0.8rem; font-size: 0.95rem; }
+@media (max-width: 600px) { .v7 > .v7-legal { flex-direction: column; } }
 .v7 .v7-legal a, .v7 .v7-notice a, .v7 .v7-final p a { display: inline-flex; align-items: center; min-height: 44px; }
 .v7 .v7-legal a { color: var(--v7-ind); text-decoration: underline; }

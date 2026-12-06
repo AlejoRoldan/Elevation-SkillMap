@@ -19,9 +19,13 @@ export type AmanecerSceneProps = {
   plain?: boolean
   /** ES-442: la montaña sube con la luz y solo se redibuja mientras cambia (sin bucle). Se lee al crear la escena. */
   rise?: boolean
+  /** ES-443: primer plano con lomas y sendero; solo se pinta donde el CSS pone `--fg: 1`. Se lee al crear la escena. */
+  foreground?: boolean
+  /** ES-443: y (en la ventana) del borde de arriba de lo que cubre la parte baja de la escena. */
+  clearance?: () => number | null
 }
 
-export function AmanecerScene({ stage, paused, status, reducedMotion, plain, rise }: AmanecerSceneProps) {
+export function AmanecerScene({ stage, paused, status, reducedMotion, plain, rise, foreground, clearance }: AmanecerSceneProps) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const scene = useRef<Scene | null>(null)
   const preference = useReducedMotion()
@@ -30,6 +34,8 @@ export function AmanecerScene({ stage, paused, status, reducedMotion, plain, ris
   const [loaded, setLoaded] = useState(false)
   const latest = useRef({ stage, paused, reducedMotion: reduced })
   useEffect(() => { latest.current = { stage, paused, reducedMotion: reduced } })
+  const clearanceRef = useRef(clearance)
+  useEffect(() => { clearanceRef.current = clearance })
 
   useEffect(() => {
     if (!ready) return
@@ -37,11 +43,11 @@ export function AmanecerScene({ stage, paused, status, reducedMotion, plain, ris
     // Si el motor no carga, queda el fondo y el texto: la escena es decorativa.
     import('./engine').then(({ createScene }) => {
       if (cancelled || !canvas.current) return
-      scene.current = createScene(canvas.current, { ...latest.current, plain, rise })
+      scene.current = createScene(canvas.current, { ...latest.current, plain, rise, foreground, clearance: () => clearanceRef.current?.() ?? null })
       setLoaded(scene.current !== null)
     }).catch(() => {})
     return () => { cancelled = true; scene.current?.destroy(); scene.current = null }
-  }, [ready, plain, rise])
+  }, [ready, plain, rise, foreground])
 
   useEffect(() => { scene.current?.setStage(stage) }, [stage, loaded])
   useEffect(() => { scene.current?.setPaused(paused) }, [paused, loaded])
