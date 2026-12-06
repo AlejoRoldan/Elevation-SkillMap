@@ -44,7 +44,7 @@ test('ES-301: las rutas /privacidad y /terminos existen, con noindex mientras ha
   assert.match(app, /path="\/privacidad" element=\{<PrivacyPage \/>\}/); assert.match(app, /path="\/terminos" element=\{<TermsPage \/>\}/)
   assert.match(page, /meta\.name = 'robots'; meta\.content = 'noindex'/); assert.match(page, /if \(!markers\) return/)
   assert.doesNotMatch(page, /dangerouslySetInnerHTML|innerHTML/)
-  assert.doesNotMatch(read('../src/legal/legal.css').replace(/\/\*[\s\S]*?\*\//g, ''), /#[0-9a-fA-F]{3,8}\b|rgb\(/)
+  assert.doesNotMatch(read('../src/legal/legal-v7.css').replace(/\/\*[\s\S]*?\*\//g, ''), /#[0-9a-fA-F]{3,8}\b|rgb\(/)
 })
 
 test('ES-301: la casilla va en el registro con sus dos enlaces en pestaña nueva, error por campo y envío de acceptedTerms + termsVersion; sin «consentimiento»', () => {

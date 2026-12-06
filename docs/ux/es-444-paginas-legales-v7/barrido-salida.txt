@@ -1,0 +1,1 @@
+escenas 216 · fallos 0 · CLS máximo 0 · peor contraste medido en píxeles 7.14:1 · cabecera máx 64px

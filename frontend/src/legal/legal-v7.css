@@ -1,0 +1,97 @@
+/* ES-444: páginas legales con el estilo de la portada v7 (diseño aprobado el 6-dic-2026, ES-408 / PR #481: legales/page.css). Los tokens --v7-* y la cabecera en píldora vienen de landing-v7.css (el marco que contiene .lgv7).
+   Todo el alcance es .lgv7: no se toca cartografia.css ni los tokens globales. */
+/* QA-503-02 (ES-354/375/380): las fuentes de estas páginas no pueden cambiar el reparto de las líneas al llegar tarde. Mismos archivos que styles/fonts.css (no se descarga nada más) pero con font-display: optional:
+   si la fuente no llega a tiempo NO se aplica en esa visita y se queda la reserva local con las métricas de la portada (landing-v7.css), así no hay reflujo ni CLS por fuentes. El ancho de lectura va en rem (no en ch: depende de la fuente). */
+@font-face { font-family: 'Inter Legal'; font-style: normal; font-weight: 100 900; font-display: optional; src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Playfair Legal'; font-style: normal; font-weight: 400; font-display: optional; src: url('../assets/fonts/playfair-display-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Noto Serif Legal'; font-style: italic; font-weight: 400; font-display: optional; src: url('../assets/fonts/noto-serif-latin-400-italic.woff2') format('woff2'); }
+.cg.cg-frame.cg-frame:has(.lgv7) { --v7-font-display: 'Playfair Legal', 'V7 Playfair Fallback', Georgia, serif; --v7-font-voice: 'Noto Serif Legal', 'V7 Voice Fallback', Georgia, serif; --v7-font-body: 'Inter Legal', 'V7 Inter Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif; }
+html:has(.lgv7) { font-size: clamp(100%, 77.5% + 0.36vw, 118.75%); scroll-padding-top: 6rem; } /* en porcentaje: respeta el tamaño de letra del navegador */
+.cg.cg-frame:has(.lgv7) > .cg-body { max-width: var(--cg-wrap); padding-top: 1rem; }
+.lgv7 { color: var(--v7-ink); font: 400 1rem/1.6 var(--v7-font-body); overflow-wrap: break-word; min-width: 0; padding-top: clamp(1rem, 3vw, 2.5rem); }
+.lgv7 :where(h1, h2) { font-family: var(--v7-font-display); font-weight: 400; line-height: 1.1; margin: 0; text-wrap: balance; letter-spacing: 0; text-transform: none; color: var(--v7-ink); }
+.lgv7 p { margin: 0; }
+.lgv7 a { color: var(--v7-ind); text-underline-offset: 3px; }
+.lgv7 :focus-visible { outline: 3px solid var(--v7-ind2); outline-offset: 3px; }
+.lgv7 [tabindex="-1"]:focus { outline: none; }
+.lgv7 [tabindex="-1"]:focus-visible { outline: 3px solid var(--v7-ind2); outline-offset: 3px; }
+.lgv7-btn { display: inline-flex; align-items: center; justify-content: center; min-height: var(--cg-touch, 2.75rem); padding: 0.3rem 1.5rem; border: 1.5px solid var(--v7-ind); border-radius: 999px; background: transparent; color: var(--v7-ink) !important; font: 600 1rem var(--v7-font-body); text-decoration: none; }
+/* lectura: columna de ~44 rem con índice fijo a la izquierda desde 1100 px */
+.lgv7-doc { display: grid; grid-template-columns: 15rem minmax(0, 44rem); gap: clamp(2rem, 5vw, 5rem); justify-content: center; align-items: start; }
+.lgv7-toc { position: sticky; top: 6rem; font-size: 0.9rem; }
+.lgv7-toc__h { font: 600 0.8rem var(--v7-font-body); letter-spacing: 0.12em; text-transform: uppercase; color: var(--v7-muted); margin-bottom: 0.6rem !important; }
+.lgv7-toc ol { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--v7-line); }
+.lgv7-toc a { display: flex; align-items: center; min-height: 2.75rem; padding: 0.2rem 0.9rem; margin-left: -2px; border-left: 2px solid transparent; color: var(--v7-ink); text-decoration: none; }
+.lgv7-toc a:hover { background: var(--v7-soft-ind); }
+.lgv7-toc a[aria-current='true'] { border-left-color: var(--v7-ind2); color: var(--v7-ind); font-weight: 600; }
+.lgv7-tocm { display: none; margin-bottom: 1.4rem; border: 1px solid var(--v7-line); border-radius: 1rem; background: var(--v7-card); }
+.lgv7-tocm summary { display: flex; align-items: center; min-height: 2.75rem; padding: 0 1rem; cursor: pointer; font-weight: 600; }
+.lgv7-tocm ol { list-style: none; margin: 0; padding: 0 0.4rem 0.6rem; }
+.lgv7-tocm a { display: flex; align-items: center; min-height: 2.75rem; padding: 0 0.6rem; color: var(--v7-ink); text-decoration: none; }
+.lgv7-head { margin-bottom: 1.6rem; }
+.lgv7-head h1 { font-size: clamp(2.3rem, 1rem + 3.4vw, 4rem); margin-bottom: 1rem; overflow-wrap: anywhere; }
+.lgv7-meta { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.lgv7-pill { display: inline-flex; align-items: center; min-height: 2rem; padding: 0.15rem 0.9rem; border-radius: 999px; border: 1px solid var(--v7-line); background: var(--v7-card); font-size: 0.875rem; font-weight: 500; }
+.lgv7-pill--draft { background: var(--v7-soft-gold); border-color: transparent; font-weight: 600; }
+.lgv7-pill .lgv7-dot { margin-right: 0.45rem; }
+/* resumen plegable de pendientes */
+.lgv7-pend { margin: 1.4rem 0 0; border-radius: 1.1rem; border: 1px solid var(--v7-line); background: var(--v7-card); }
+.lgv7-pend summary { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.8rem; min-height: 2.75rem; padding: 0.4rem 1rem; cursor: pointer; font-weight: 600; }
+.lgv7-pend summary .lgv7-pill { white-space: nowrap; font-weight: 500; }
+.lgv7-pend ul { list-style: none; margin: 0; padding: 0 1rem 0.8rem; display: grid; gap: 0.1rem; }
+.lgv7-pend li a { display: flex; align-items: center; min-height: 2.75rem; padding-block: 0.2rem; gap: 0.6rem; color: var(--v7-ink); text-decoration: none; border-top: 1px solid var(--v7-line); }
+.lgv7-pend li a:hover { color: var(--v7-ind); }
+/* texto */
+.lgv7-art { font-size: 1.0625rem; line-height: 1.75; }
+.lgv7-art h2 { font-size: clamp(1.5rem, 1rem + 1vw, 2rem); margin: 2.6rem 0 0.8rem; scroll-margin-top: 6rem; }
+.lgv7-sec:first-child h2 { margin-top: 0; }
+.lgv7-art--terms .lgv7-sec h2 { margin-top: 2.2rem; }
+.lgv7-art--terms .lgv7-sec:first-child h2 { margin-top: 0; }
+.lgv7-art p { margin: 0.8rem 0; }
+.lgv7-art strong { font-weight: 600; }
+.lgv7-art ul { list-style: none; margin: 0.8rem 0; padding: 0; }
+.lgv7-art ul li { position: relative; padding: 0.35rem 0 0.35rem 1.6rem; }
+.lgv7-art ul li::before { content: ''; position: absolute; left: 0.3rem; top: 1.05rem; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--v7-ind2); }
+.lgv7-art ol { margin: 0.8rem 0; padding-inline-start: 1.6rem; }
+.lgv7-art ol li { padding: 0.3rem 0 0.3rem 0.3rem; }
+/* huecos pendientes: etiqueta en versalitas + el dato que falta; nunca solo color (la forma del borde también cambia) */
+.lgv7-todo { display: inline; padding: 0.05rem 0.5rem; border-radius: 0.4rem; border: 1.5px dashed var(--v7-gold); background: var(--v7-soft-gold); color: var(--v7-ink); font-size: 0.95em; font-weight: 500; line-height: 1.9; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.lgv7-todo b { font: 700 0.72em var(--v7-font-body); letter-spacing: 0.08em; text-transform: uppercase; margin-right: 0.45em; white-space: nowrap; }
+.lgv7-todo--v { border-color: var(--v7-ind2); }
+.lgv7-todo--l { border-style: solid; border-color: var(--v7-coral); }
+.lgv7-dot { display: inline-block; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--v7-gold); flex: none; }
+.lgv7-dot--v { background: var(--v7-ind2); }
+.lgv7-dot--l { background: var(--v7-coral); }
+.lgv7-after { display: flex; flex-wrap: wrap; gap: 0.4rem 1.6rem; margin-top: 2.6rem; padding-top: 1.2rem; border-top: 1px solid var(--v7-line); }
+.lgv7-after a { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600; }
+/* pie: los tres enlaces con su nombre completo */
+.lgv7-foot { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin-top: clamp(2rem, 4vw, 3.5rem); font-size: 0.95rem; }
+.lgv7-foot a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+/* manifiesto sin publicar: texto a la izquierda y el paisaje «antes del amanecer» a la derecha */
+.lgv7-empty { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(1.5rem, 4vw, 5rem); align-items: center; min-height: clamp(22rem, 60svh, 38rem); }
+.lgv7-empty h1 { font-size: clamp(2.3rem, 1rem + 3.4vw, 4rem); margin-bottom: 1rem; overflow-wrap: anywhere; }
+.lgv7-empty__text { font: italic 400 clamp(1.2rem, 0.9rem + 0.8vw, 1.6rem)/1.5 var(--v7-font-voice); margin-bottom: 1.6rem !important; }
+.lgv7-frame { position: relative; border-radius: 1.5rem; overflow: hidden; background: var(--v7-soft-ind); aspect-ratio: 16 / 10; }
+.lgv7-frame .sc-scene { --sy: 1; position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; max-height: none; }
+.lgv7-state { padding-block: 1rem; }
+.lgv7-alert { border: 1px solid var(--v7-coral); border-radius: 1.1rem; background: var(--v7-card); padding: 1rem 1.2rem; display: grid; gap: 0.8rem; justify-items: start; }
+.lgv7-alert p { font-weight: 600; }
+.lgv7-version { margin-bottom: 1.4rem; }
+.lgv7-body p { white-space: pre-line; overflow-wrap: anywhere; }
+@media (max-width: 1099px) { .lgv7-doc { grid-template-columns: minmax(0, 44rem); } .lgv7-toc { display: none; } .lgv7-tocm { display: block; } }
+@media (max-width: 899px) { .lgv7-empty { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) { .lgv7-art { font-size: 1rem; } }
+@media (forced-colors: active) { .lgv7-todo { border-color: CanvasText; } .lgv7-pill, .lgv7-pend, .lgv7-tocm { border-color: CanvasText; } }
+/* la barra de navegación va en UNA fila en escritorio (con «Términos de uso» ya son seis enlaces): las letras y los espacios se achican con el ancho, igual que en la portada (hero-v7.css) */
+@media (min-width: 901px) {
+  .cg.cg-frame:has(.lgv7) > .cg-header { /* QA-503-05: puede pasar a dos filas (letra grande) pero nunca se sale */ flex-wrap: wrap; gap: clamp(.4rem, 1.2vw, 1.5rem); padding-left: clamp(.8rem, 1.6vw, 1.4rem); }
+  .cg.cg-frame:has(.lgv7) > .cg-header .cg-brand { font-size: min(1.7rem, 2.7vw); flex: none; }
+  .cg.cg-frame:has(.lgv7) > .cg-header .cg-nav { flex-wrap: wrap; gap: clamp(.3rem, 1.1vw, 1.4rem); min-width: 0; }
+  .cg.cg-frame:has(.lgv7) > .cg-header .cg-nav a { font-size: min(.95rem, 1.5vw); white-space: nowrap; flex: none; padding-inline: clamp(.4rem, .9vw, 1rem); }
+  .cg.cg-frame:has(.lgv7) > .cg-header .cg-lang { flex: none; }
+}
+/* con seis enlaces la barra no cabe en una fila por debajo de 1200 px: ahí «Términos de uso» queda en el pie (y en el menú ≤ 900 px) y la barra es la misma de la portada */
+@media (min-width: 901px) and (max-width: 1199px) { .cg.cg-frame:has(.lgv7) > .cg-header .cg-nav a[href="/terminos"] { display: none; } }
+/* QA-503-01: mientras carga el manifiesto no hay nada visible que se mueva (ni siquiera el pie del marco) */
+.lgv7[data-loading] { min-height: 100svh; }
+.cg.cg-frame:has(.lgv7[data-loading]) .cg-footer { visibility: hidden; }

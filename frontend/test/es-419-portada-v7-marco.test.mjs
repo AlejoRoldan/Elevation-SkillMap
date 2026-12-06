@@ -16,7 +16,7 @@ test('ES-419: la v7 solo existe con VITE_ENABLE_LANDING_V7 exactamente «true»;
 
 test('ES-419: todo selector de la hoja queda limitado a la portada (.v7 o el marco que la contiene); no toca tokens globales', () => {
   const rules = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/@font-face\s*\{[^}]*\}/g, '' /* ES-423: las fuentes de respaldo no son reglas con selector */).replace(/@media[^{]*\{/g, '').split('}').map(r => r.split('{')[0].trim()).filter(Boolean)
-  for (const selector of rules.flatMap(s => s.split(/,(?![^(]*\))/)).map(s => s.trim())) assert.match(selector, /^(\.v7\b|\.v7-|\.cg\.cg-frame:has\(\.v7\))/, selector)
+  for (const selector of rules.flatMap(s => s.split(/,(?![^(]*\))/)).map(s => s.trim())) assert.match(selector, /^(\.v7\b|\.v7-|\.cg\.cg-frame:has\((\.v7|:is\(\.v7, \.lgv7\))\))/, selector) // ES-444: el marco que contiene la portada (.v7) o una página legal (.lgv7)
 })
 
 test('ES-419: huecos para la escena y las secciones, anclas enlazadas, banderas de profesionales y confianza, un solo h1 y solo textos del catálogo', () => {

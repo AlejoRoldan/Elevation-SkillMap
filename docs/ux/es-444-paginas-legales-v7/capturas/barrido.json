@@ -1,0 +1,2022 @@
+{
+ "escenas": 216,
+ "fallos": [],
+ "filas": [
+  {
+   "tag": "1920x1200 privacidad/borrador es día",
+   "cls": 0,
+   "headH": 64,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1920x1200 privacidad/borrador es noche",
+   "cls": 0,
+   "headH": 64,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1920x1200 privacidad/borrador en día",
+   "cls": 0,
+   "headH": 64,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1920x1200 privacidad/borrador en noche",
+   "cls": 0,
+   "headH": 64,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1920x1200 privacidad/completo es día",
+   "cls": 0,
+   "headH": 64,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1920x1200 privacidad/completo es noche",
+   "cls": 0,
+   "headH": 64,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1920x1200 privacidad/completo en día",
+   "cls": 0,
+   "headH": 64,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1920x1200 privacidad/completo en noche",
+   "cls": 0,
+   "headH": 64,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1920x1200 terminos/borrador es día",
+   "cls": 0,
+   "headH": 64,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1920x1200 terminos/borrador es noche",
+   "cls": 0,
+   "headH": 64,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1920x1200 terminos/borrador en día",
+   "cls": 0,
+   "headH": 64,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1920x1200 terminos/borrador en noche",
+   "cls": 0,
+   "headH": 64,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1920x1200 terminos/completo es día",
+   "cls": 0,
+   "headH": 64,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1920x1200 terminos/completo es noche",
+   "cls": 0,
+   "headH": 64,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1920x1200 terminos/completo en día",
+   "cls": 0,
+   "headH": 64,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1920x1200 terminos/completo en noche",
+   "cls": 0,
+   "headH": 64,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1920x1200 manifiesto/vacio es día",
+   "cls": 0,
+   "headH": 64,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1920x1200 manifiesto/vacio es noche",
+   "cls": 0,
+   "headH": 64,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1920x1200 manifiesto/vacio en día",
+   "cls": 0,
+   "headH": 64,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1920x1200 manifiesto/vacio en noche",
+   "cls": 0,
+   "headH": 64,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1920x1200 manifiesto/publicado es día",
+   "cls": 0,
+   "headH": 64,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1920x1200 manifiesto/publicado es noche",
+   "cls": 0,
+   "headH": 64,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1920x1200 manifiesto/publicado en día",
+   "cls": 0,
+   "headH": 64,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1920x1200 manifiesto/publicado en noche",
+   "cls": 0,
+   "headH": 64,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1920x960 privacidad/borrador es día",
+   "cls": 0,
+   "headH": 64,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1920x960 privacidad/borrador es noche",
+   "cls": 0,
+   "headH": 64,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1920x960 privacidad/borrador en día",
+   "cls": 0,
+   "headH": 64,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1920x960 privacidad/borrador en noche",
+   "cls": 0,
+   "headH": 64,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1920x960 privacidad/completo es día",
+   "cls": 0,
+   "headH": 64,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1920x960 privacidad/completo es noche",
+   "cls": 0,
+   "headH": 64,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1920x960 privacidad/completo en día",
+   "cls": 0,
+   "headH": 64,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1920x960 privacidad/completo en noche",
+   "cls": 0,
+   "headH": 64,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1920x960 terminos/borrador es día",
+   "cls": 0,
+   "headH": 64,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1920x960 terminos/borrador es noche",
+   "cls": 0,
+   "headH": 64,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1920x960 terminos/borrador en día",
+   "cls": 0,
+   "headH": 64,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1920x960 terminos/borrador en noche",
+   "cls": 0,
+   "headH": 64,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1920x960 terminos/completo es día",
+   "cls": 0,
+   "headH": 64,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1920x960 terminos/completo es noche",
+   "cls": 0,
+   "headH": 64,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1920x960 terminos/completo en día",
+   "cls": 0,
+   "headH": 64,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1920x960 terminos/completo en noche",
+   "cls": 0,
+   "headH": 64,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1920x960 manifiesto/vacio es día",
+   "cls": 0,
+   "headH": 64,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1920x960 manifiesto/vacio es noche",
+   "cls": 0,
+   "headH": 64,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1920x960 manifiesto/vacio en día",
+   "cls": 0,
+   "headH": 64,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1920x960 manifiesto/vacio en noche",
+   "cls": 0,
+   "headH": 64,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1920x960 manifiesto/publicado es día",
+   "cls": 0,
+   "headH": 64,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1920x960 manifiesto/publicado es noche",
+   "cls": 0,
+   "headH": 64,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1920x960 manifiesto/publicado en día",
+   "cls": 0,
+   "headH": 64,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1920x960 manifiesto/publicado en noche",
+   "cls": 0,
+   "headH": 64,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1366x768 privacidad/borrador es día",
+   "cls": 0,
+   "headH": 59,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1366x768 privacidad/borrador es día letra-grande",
+   "cls": 0,
+   "headH": 166,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1366x768 privacidad/borrador es noche",
+   "cls": 0,
+   "headH": 59,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1366x768 privacidad/borrador en día",
+   "cls": 0,
+   "headH": 59,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1366x768 privacidad/borrador en día letra-grande",
+   "cls": 0,
+   "headH": 166,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1366x768 privacidad/borrador en noche",
+   "cls": 0,
+   "headH": 59,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1366x768 privacidad/completo es día",
+   "cls": 0,
+   "headH": 59,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1366x768 privacidad/completo es día letra-grande",
+   "cls": 0,
+   "headH": 166,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1366x768 privacidad/completo es noche",
+   "cls": 0,
+   "headH": 59,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1366x768 privacidad/completo en día",
+   "cls": 0,
+   "headH": 59,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1366x768 privacidad/completo en día letra-grande",
+   "cls": 0,
+   "headH": 166,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1366x768 privacidad/completo en noche",
+   "cls": 0,
+   "headH": 59,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1366x768 terminos/borrador es día",
+   "cls": 0,
+   "headH": 59,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1366x768 terminos/borrador es día letra-grande",
+   "cls": 0,
+   "headH": 166,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1366x768 terminos/borrador es noche",
+   "cls": 0,
+   "headH": 59,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1366x768 terminos/borrador en día",
+   "cls": 0,
+   "headH": 59,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1366x768 terminos/borrador en día letra-grande",
+   "cls": 0,
+   "headH": 166,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1366x768 terminos/borrador en noche",
+   "cls": 0,
+   "headH": 59,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1366x768 terminos/completo es día",
+   "cls": 0,
+   "headH": 59,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1366x768 terminos/completo es día letra-grande",
+   "cls": 0,
+   "headH": 166,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1366x768 terminos/completo es noche",
+   "cls": 0,
+   "headH": 59,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1366x768 terminos/completo en día",
+   "cls": 0,
+   "headH": 59,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1366x768 terminos/completo en día letra-grande",
+   "cls": 0,
+   "headH": 166,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1366x768 terminos/completo en noche",
+   "cls": 0,
+   "headH": 59,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1366x768 manifiesto/vacio es día",
+   "cls": 0,
+   "headH": 59,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1366x768 manifiesto/vacio es día letra-grande",
+   "cls": 0,
+   "headH": 166,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1366x768 manifiesto/vacio es noche",
+   "cls": 0,
+   "headH": 59,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1366x768 manifiesto/vacio en día",
+   "cls": 0,
+   "headH": 59,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1366x768 manifiesto/vacio en día letra-grande",
+   "cls": 0,
+   "headH": 166,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1366x768 manifiesto/vacio en noche",
+   "cls": 0,
+   "headH": 59,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1366x768 manifiesto/publicado es día",
+   "cls": 0,
+   "headH": 59,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1366x768 manifiesto/publicado es día letra-grande",
+   "cls": 0,
+   "headH": 166,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1366x768 manifiesto/publicado es noche",
+   "cls": 0,
+   "headH": 59,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1366x768 manifiesto/publicado en día",
+   "cls": 0,
+   "headH": 59,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1366x768 manifiesto/publicado en día letra-grande",
+   "cls": 0,
+   "headH": 166,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1366x768 manifiesto/publicado en noche",
+   "cls": 0,
+   "headH": 59,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1280x600 privacidad/borrador es día",
+   "cls": 0,
+   "headH": 58,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1280x600 privacidad/borrador es noche",
+   "cls": 0,
+   "headH": 58,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1280x600 privacidad/borrador en día",
+   "cls": 0,
+   "headH": 58,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1280x600 privacidad/borrador en noche",
+   "cls": 0,
+   "headH": 58,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1280x600 privacidad/completo es día",
+   "cls": 0,
+   "headH": 58,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1280x600 privacidad/completo es noche",
+   "cls": 0,
+   "headH": 58,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1280x600 privacidad/completo en día",
+   "cls": 0,
+   "headH": 58,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1280x600 privacidad/completo en noche",
+   "cls": 0,
+   "headH": 58,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1280x600 terminos/borrador es día",
+   "cls": 0,
+   "headH": 58,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1280x600 terminos/borrador es noche",
+   "cls": 0,
+   "headH": 58,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1280x600 terminos/borrador en día",
+   "cls": 0,
+   "headH": 58,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1280x600 terminos/borrador en noche",
+   "cls": 0,
+   "headH": 58,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1280x600 terminos/completo es día",
+   "cls": 0,
+   "headH": 58,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1280x600 terminos/completo es noche",
+   "cls": 0,
+   "headH": 58,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1280x600 terminos/completo en día",
+   "cls": 0,
+   "headH": 58,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1280x600 terminos/completo en noche",
+   "cls": 0,
+   "headH": 58,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1280x600 manifiesto/vacio es día",
+   "cls": 0,
+   "headH": 58,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1280x600 manifiesto/vacio es noche",
+   "cls": 0,
+   "headH": 58,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1280x600 manifiesto/vacio en día",
+   "cls": 0,
+   "headH": 58,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1280x600 manifiesto/vacio en noche",
+   "cls": 0,
+   "headH": 58,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1280x600 manifiesto/publicado es día",
+   "cls": 0,
+   "headH": 58,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1280x600 manifiesto/publicado es noche",
+   "cls": 0,
+   "headH": 58,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1280x600 manifiesto/publicado en día",
+   "cls": 0,
+   "headH": 58,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1280x600 manifiesto/publicado en noche",
+   "cls": 0,
+   "headH": 58,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1024x768 privacidad/borrador es día",
+   "cls": 0,
+   "headH": 55,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1024x768 privacidad/borrador es noche",
+   "cls": 0,
+   "headH": 55,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1024x768 privacidad/borrador en día",
+   "cls": 0,
+   "headH": 55,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1024x768 privacidad/borrador en noche",
+   "cls": 0,
+   "headH": 55,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1024x768 privacidad/completo es día",
+   "cls": 0,
+   "headH": 55,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1024x768 privacidad/completo es noche",
+   "cls": 0,
+   "headH": 55,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1024x768 privacidad/completo en día",
+   "cls": 0,
+   "headH": 55,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1024x768 privacidad/completo en noche",
+   "cls": 0,
+   "headH": 55,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1024x768 terminos/borrador es día",
+   "cls": 0,
+   "headH": 55,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1024x768 terminos/borrador es noche",
+   "cls": 0,
+   "headH": 55,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1024x768 terminos/borrador en día",
+   "cls": 0,
+   "headH": 55,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1024x768 terminos/borrador en noche",
+   "cls": 0,
+   "headH": 55,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1024x768 terminos/completo es día",
+   "cls": 0,
+   "headH": 55,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1024x768 terminos/completo es noche",
+   "cls": 0,
+   "headH": 55,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1024x768 terminos/completo en día",
+   "cls": 0,
+   "headH": 55,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1024x768 terminos/completo en noche",
+   "cls": 0,
+   "headH": 55,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1024x768 manifiesto/vacio es día",
+   "cls": 0,
+   "headH": 55,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1024x768 manifiesto/vacio es noche",
+   "cls": 0,
+   "headH": 55,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1024x768 manifiesto/vacio en día",
+   "cls": 0,
+   "headH": 55,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1024x768 manifiesto/vacio en noche",
+   "cls": 0,
+   "headH": 55,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1024x768 manifiesto/publicado es día",
+   "cls": 0,
+   "headH": 55,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1024x768 manifiesto/publicado es noche",
+   "cls": 0,
+   "headH": 55,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "1024x768 manifiesto/publicado en día",
+   "cls": 0,
+   "headH": 55,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "1024x768 manifiesto/publicado en noche",
+   "cls": 0,
+   "headH": 55,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "768x1024 privacidad/borrador es día",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "768x1024 privacidad/borrador es noche",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "768x1024 privacidad/borrador en día",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "768x1024 privacidad/borrador en noche",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "768x1024 privacidad/completo es día",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "768x1024 privacidad/completo es noche",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "768x1024 privacidad/completo en día",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "768x1024 privacidad/completo en noche",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "768x1024 terminos/borrador es día",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "768x1024 terminos/borrador es noche",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "768x1024 terminos/borrador en día",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "768x1024 terminos/borrador en noche",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "768x1024 terminos/completo es día",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "768x1024 terminos/completo es noche",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "768x1024 terminos/completo en día",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "768x1024 terminos/completo en noche",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "768x1024 manifiesto/vacio es día",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "768x1024 manifiesto/vacio es noche",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "768x1024 manifiesto/vacio en día",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "768x1024 manifiesto/vacio en noche",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "768x1024 manifiesto/publicado es día",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "768x1024 manifiesto/publicado es noche",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "768x1024 manifiesto/publicado en día",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "768x1024 manifiesto/publicado en noche",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "390x844 privacidad/borrador es día",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "390x844 privacidad/borrador es día letra-grande",
+   "cls": 0,
+   "headH": 78,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "390x844 privacidad/borrador es noche",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "390x844 privacidad/borrador en día",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "390x844 privacidad/borrador en día letra-grande",
+   "cls": 0,
+   "headH": 78,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "390x844 privacidad/borrador en noche",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "390x844 privacidad/completo es día",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "390x844 privacidad/completo es día letra-grande",
+   "cls": 0,
+   "headH": 78,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "390x844 privacidad/completo es noche",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "390x844 privacidad/completo en día",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "390x844 privacidad/completo en día letra-grande",
+   "cls": 0,
+   "headH": 78,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "390x844 privacidad/completo en noche",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "390x844 terminos/borrador es día",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "390x844 terminos/borrador es día letra-grande",
+   "cls": 0,
+   "headH": 78,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "390x844 terminos/borrador es noche",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "390x844 terminos/borrador en día",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "390x844 terminos/borrador en día letra-grande",
+   "cls": 0,
+   "headH": 78,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "390x844 terminos/borrador en noche",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "390x844 terminos/completo es día",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "390x844 terminos/completo es día letra-grande",
+   "cls": 0,
+   "headH": 78,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "390x844 terminos/completo es noche",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "390x844 terminos/completo en día",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "390x844 terminos/completo en día letra-grande",
+   "cls": 0,
+   "headH": 78,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "390x844 terminos/completo en noche",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "390x844 manifiesto/vacio es día",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "390x844 manifiesto/vacio es día letra-grande",
+   "cls": 0,
+   "headH": 78,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "390x844 manifiesto/vacio es noche",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "390x844 manifiesto/vacio en día",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "390x844 manifiesto/vacio en día letra-grande",
+   "cls": 0,
+   "headH": 78,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "390x844 manifiesto/vacio en noche",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "390x844 manifiesto/publicado es día",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "390x844 manifiesto/publicado es día letra-grande",
+   "cls": 0,
+   "headH": 78,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "390x844 manifiesto/publicado es noche",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "390x844 manifiesto/publicado en día",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "390x844 manifiesto/publicado en día letra-grande",
+   "cls": 0,
+   "headH": 78,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "390x844 manifiesto/publicado en noche",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "320x700 privacidad/borrador es día",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "320x700 privacidad/borrador es noche",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "320x700 privacidad/borrador en día",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "320x700 privacidad/borrador en noche",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "320x700 privacidad/completo es día",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "320x700 privacidad/completo es noche",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "320x700 privacidad/completo en día",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "320x700 privacidad/completo en noche",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "320x700 terminos/borrador es día",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "320x700 terminos/borrador es noche",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "320x700 terminos/borrador en día",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "320x700 terminos/borrador en noche",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "320x700 terminos/completo es día",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "320x700 terminos/completo es noche",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "320x700 terminos/completo en día",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "320x700 terminos/completo en noche",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "320x700 manifiesto/vacio es día",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "320x700 manifiesto/vacio es noche",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "320x700 manifiesto/vacio en día",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "320x700 manifiesto/vacio en noche",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "320x700 manifiesto/publicado es día",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "320x700 manifiesto/publicado es noche",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "320x700 manifiesto/publicado en día",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 7.14,
+   "axe": 0
+  },
+  {
+   "tag": "320x700 manifiesto/publicado en noche",
+   "cls": 0,
+   "headH": 56,
+   "worstContrast": 9.36,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 320px privacidad/borrador es",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 320px terminos/borrador es",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 320px manifiesto/vacio es",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 320px manifiesto/publicado es",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 320px privacidad/borrador en",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 320px terminos/borrador en",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 320px manifiesto/vacio en",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 320px manifiesto/publicado en",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 360px privacidad/borrador es",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 360px terminos/borrador es",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 360px manifiesto/vacio es",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 360px manifiesto/publicado es",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 360px privacidad/borrador en",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 360px terminos/borrador en",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 360px manifiesto/vacio en",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 360px manifiesto/publicado en",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 375px privacidad/borrador es",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 375px terminos/borrador es",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 375px manifiesto/vacio es",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 375px manifiesto/publicado es",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 375px privacidad/borrador en",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 375px terminos/borrador en",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 375px manifiesto/vacio en",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 375px manifiesto/publicado en",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 390px privacidad/borrador es",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 390px terminos/borrador es",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 390px manifiesto/vacio es",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 390px manifiesto/publicado es",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 390px privacidad/borrador en",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 390px terminos/borrador en",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 390px manifiesto/vacio en",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 390px manifiesto/publicado en",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 414px privacidad/borrador es",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 414px terminos/borrador es",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 414px manifiesto/vacio es",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 414px manifiesto/publicado es",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 414px privacidad/borrador en",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 414px terminos/borrador en",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 414px manifiesto/vacio en",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 414px manifiesto/publicado en",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 430px privacidad/borrador es",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 430px terminos/borrador es",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 430px manifiesto/vacio es",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 430px manifiesto/publicado es",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 430px privacidad/borrador en",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 430px terminos/borrador en",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 430px manifiesto/vacio en",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 430px manifiesto/publicado en",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 440px privacidad/borrador es",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 440px terminos/borrador es",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 440px manifiesto/vacio es",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 440px manifiesto/publicado es",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 440px privacidad/borrador en",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 440px terminos/borrador en",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 440px manifiesto/vacio en",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 440px manifiesto/publicado en",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 480px privacidad/borrador es",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 480px terminos/borrador es",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 480px manifiesto/vacio es",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 480px manifiesto/publicado es",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 480px privacidad/borrador en",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 480px terminos/borrador en",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 480px manifiesto/vacio en",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 480px manifiesto/publicado en",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 500px privacidad/borrador es",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 500px terminos/borrador es",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 500px manifiesto/vacio es",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 500px manifiesto/publicado es",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 500px privacidad/borrador en",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 500px terminos/borrador en",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 500px manifiesto/vacio en",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  },
+  {
+   "tag": "fuentes tardías CPU×4 500px manifiesto/publicado en",
+   "cls": 0,
+   "headH": 0,
+   "worstContrast": 99,
+   "axe": 0
+  }
+ ]
+}

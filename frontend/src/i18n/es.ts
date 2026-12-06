@@ -8,6 +8,7 @@ import { prefixed } from './format'
 import { interfaceCopy } from '../access/interfaceCopy'
 import { sessionCopy } from '../access/sessionCopy'
 import { shellCopy } from '../shell/copy'
+import { legalUiCopy } from '../legal/legalUiCopy'
 const es: Record<string, string> = {
   ...catalogEs,
   ...exerciseEs,
@@ -17,6 +18,7 @@ const es: Record<string, string> = {
   ...prefixed('shell.', shellCopy.es),
   ...prefixed('interface.', interfaceCopy.es),
   ...prefixed('session.', sessionCopy.es),
+  ...prefixed('legalui.', legalUiCopy.es), // ES-444: textos nuevos de las páginas legales v7
 
   // ── Landing ───────────────────────────────────────────────────────────────
   hero_badge: 'Soporte emocional con IA',

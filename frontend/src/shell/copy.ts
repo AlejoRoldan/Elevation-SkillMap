@@ -8,7 +8,7 @@ const es = {
   // ES-153 (paso 3): preferencias del marco de persona (idioma + tema)
   preferences: 'Preferencias', theme: 'Tema', themeSystem: 'Auto', themeLight: 'Claro', themeDark: 'Oscuro', themeLegacy: 'Esta pantalla aún solo tiene tema claro.',
   // público
-  how: 'Cómo funciona', privacy: 'Privacidad', signIn: 'Iniciar sesión', signUp: 'Crear cuenta',
+  how: 'Cómo funciona', privacy: 'Privacidad', terms: 'Términos de uso', signIn: 'Iniciar sesión', signUp: 'Crear cuenta',
   // persona
   map: 'Mapa', chat: 'Conversación', evidence: 'Evidencias', diary: 'Diario', next: 'Siguiente paso',
   today: 'Hoy', bridge: 'El Puente', myProfessional: 'Mi profesional', tools: 'Mis herramientas', progress: 'Mi progreso', plan: 'Mi plan',
@@ -37,7 +37,7 @@ const es = {
 const en: typeof es = {
   skip: 'Skip to content', language: 'Language', brandLabel: 'Elevation', main: 'Main', userMenu: 'User menu', admin: 'Administration',
   preferences: 'Preferences', theme: 'Theme', themeSystem: 'Auto', themeLight: 'Light', themeDark: 'Dark', themeLegacy: 'This screen only has the light theme for now.',
-  how: 'How it works', privacy: 'Privacy', signIn: 'Sign in', signUp: 'Create account',
+  how: 'How it works', privacy: 'Privacy', terms: 'Terms of use', signIn: 'Sign in', signUp: 'Create account',
   map: 'Map', chat: 'Conversation', evidence: 'Evidence', diary: 'Diary', next: 'Next step',
   today: 'Today', bridge: 'The Bridge', myProfessional: 'My professional', tools: 'My tools', progress: 'My progress', plan: 'My plan',
   panel: 'My dashboard', exercises: 'Optional exercises', compass: 'Career compass', routeCatalog: 'Route catalog',
