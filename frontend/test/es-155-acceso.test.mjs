@@ -54,7 +54,10 @@ test('ES-155: el contrato con el servidor no cambia (rutas, cuerpos y requisitos
 
 test('ES-155: las pantallas usan el marco público de Cartografía (un solo main) y no la hoja del tema anterior', () => {
   const card = read('../src/access/AccessCard.tsx')
-  assert.ok(card.includes('<PublicFrame migrated>') && !/<main[ >]/.test(card))
+  assert.match(card, /<PublicFrame migrated mobileMenu=\{accessV7\}>/)
+  assert.match(card, /const accessV7 = import\.meta\.env\.VITE_ENABLE_LANDING_V7 === 'true'/)
+  assert.match(card, /accessV7 \? 'ac-wrap ac-v7' : 'ac-wrap'/)
+  assert.doesNotMatch(card, /<main[ >]/)
   assert.ok(!read('../src/pages/LoginPage.tsx').includes('accessAdmin.css') && !read('../src/pages/LoginPage.tsx').includes('elv-theme'))
   assert.ok(!/#[0-9a-fA-F]{3,6}\b/.test(read('../src/access/accessCartografia.css')), 'la hoja no trae colores fijos: todo sale de --cg-*')
 })
