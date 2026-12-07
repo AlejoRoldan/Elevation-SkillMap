@@ -23,9 +23,11 @@ export type AmanecerSceneProps = {
   foreground?: boolean
   /** ES-443: y (en la ventana) del borde de arriba de lo que cubre la parte baja de la escena. */
   clearance?: () => number | null
+  /** ES-446: opciones del paisaje del cierre (ver `SceneOptions`). Se leen al crear la escena. */
+  low?: boolean; birds?: boolean; speed?: number; from?: number; reach?: number
 }
 
-export function AmanecerScene({ stage, paused, status, reducedMotion, plain, rise, foreground, clearance }: AmanecerSceneProps) {
+export function AmanecerScene({ stage, paused, status, reducedMotion, plain, rise, foreground, clearance, low, birds, speed, from, reach }: AmanecerSceneProps) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const scene = useRef<Scene | null>(null)
   const preference = useReducedMotion()
@@ -43,11 +45,11 @@ export function AmanecerScene({ stage, paused, status, reducedMotion, plain, ris
     // Si el motor no carga, queda el fondo y el texto: la escena es decorativa.
     import('./engine').then(({ createScene }) => {
       if (cancelled || !canvas.current) return
-      scene.current = createScene(canvas.current, { ...latest.current, plain, rise, foreground, clearance: () => clearanceRef.current?.() ?? null })
+      scene.current = createScene(canvas.current, { ...latest.current, plain, rise, foreground, low, birds, speed, from, reach, clearance: () => clearanceRef.current?.() ?? null })
       setLoaded(scene.current !== null)
     }).catch(() => {})
     return () => { cancelled = true; scene.current?.destroy(); scene.current = null }
-  }, [ready, plain, rise, foreground])
+  }, [ready, plain, rise, foreground, low, birds, speed, from, reach])
 
   useEffect(() => { scene.current?.setStage(stage) }, [stage, loaded])
   useEffect(() => { scene.current?.setPaused(paused) }, [paused, loaded])

@@ -29,6 +29,6 @@ test('ES-419: huecos para la escena y las secciones, anclas enlazadas, banderas 
 
 test('ES-419: el menú móvil reutiliza el cajón del marco en modo invitado (sin nombre ni «Cerrar sesión») y solo cuando la pantalla lo pide', () => {
   const frames = read('../src/shell/frames.tsx'), drawer = read('../src/shell/NavDrawer.tsx')
-  assert.match(v7, /<PublicFrame migrated mobileMenu>/); assert.match(frames, /drawer=\{mobileMenu \? \{[^\n]*guest: true \} : undefined\}/)
+  assert.match(v7, /<PublicFrame migrated mobileMenu footer={<FooterV7 /); assert.match(frames, /drawer=\{mobileMenu \? \{[^\n]*guest: true \} : undefined\}/)
   assert.match(drawer, /\{!guest && <p className="cg-drawer__who">/); assert.match(drawer, /\{!guest && <div className="cg-drawer__foot">/)
 })

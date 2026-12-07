@@ -71,7 +71,7 @@ function guardLeave(event: ReactMouseEvent<HTMLElement>) {
 }
 
 export type FrameProps = {
-  brand?: ReactNode; /** Nombre accesible del enlace de la marca: debe contener el texto visible (WCAG 2.5.3). */ brandLabel?: string; brandTo?: string; nav?: ReactNode; account?: ReactNode; /** Idioma por defecto; el marco de persona pone idioma + tema (PreferencesBar). */ preferences?: ReactNode; sidebar?: ReactNode; footer?: boolean; header?: boolean; children: ReactNode
+  brand?: ReactNode; /** Nombre accesible del enlace de la marca: debe contener el texto visible (WCAG 2.5.3). */ brandLabel?: string; brandTo?: string; nav?: ReactNode; account?: ReactNode; /** Idioma por defecto; el marco de persona pone idioma + tema (PreferencesBar). */ preferences?: ReactNode; sidebar?: ReactNode; /** true: pie común; false: sin pie; otro contenido: ese pie en su lugar (ES-446). */ footer?: boolean | ReactNode; header?: boolean; children: ReactNode
   /** Clase extra para el área principal; los contenidos antiguos conservan su ámbito de tokens (elv-theme) hasta migrar. */
   mainClassName?: string
   /** ES-160: tema del marco. Por defecto «light» (los contenidos antiguos son claros); una pantalla ya migrada a Cartografía pide «system» para seguir el modo claro/oscuro del sistema. */
@@ -120,7 +120,7 @@ export function Frame({ brand, brandLabel, brandTo = '/', nav, account, preferen
         {sidebar}
         <main id="main" ref={main} tabIndex={-1} className={`cg-main ${mainClassName}`.trim()}>{children}</main>
       </div>
-      {footer && <SiteFooter />}
+      {footer === true ? <SiteFooter /> : footer || null}
     </CartografiaRoot>
   )
 }

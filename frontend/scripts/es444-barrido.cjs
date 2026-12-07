@@ -28,7 +28,7 @@ function measure(png) { const { w, h, bpp, px } = decodePng(png), count = new Ma
   for (const [k] of count) { const c = [k >> 16 & 255, k >> 8 & 255, k & 255], d = Math.abs(c[0] - bg[0]) + Math.abs(c[1] - bg[1]) + Math.abs(c[2] - bg[2]); if (d > far) { far = d; best = c } }
   return { bg, ink: best, ratio: far > 0 ? ratio(bg, best) : 99 } }
 
-const SAMPLE = ['.lgv7 h1', '.lgv7-pill', '.lgv7-todo--c', '.lgv7-todo--v', '.lgv7-todo--l', '.lgv7-art p', '.lgv7-art h2', '.lgv7-toc a', '.lgv7-toc__h', '.lgv7-tocm summary', '.lgv7-pend summary', '.lgv7-pend li a', '.lgv7-after a', '.lgv7-foot a', '.lgv7-btn', '.lgv7-empty__text', '.cg-footer span', '.cg-nav a:not(.cg-btn)', '.cg-nav a.cg-btn', '.cg-lang__btn']
+const SAMPLE = ['.lgv7 h1', '.lgv7-pill', '.lgv7-todo--c', '.lgv7-todo--v', '.lgv7-todo--l', '.lgv7-art p', '.lgv7-art h2', '.lgv7-toc a', '.lgv7-toc__h', '.lgv7-tocm summary', '.lgv7-pend summary', '.lgv7-pend li a', '.lgv7-after a', '.v7-ft a', '.lgv7-btn', '.lgv7-empty__text', '.v7-ft span', '.cg-nav a:not(.cg-btn)', '.cg-nav a.cg-btn', '.cg-lang__btn']
 
 async function legalBody(doc, lang, completo) {
   const { LEGAL } = await import('../src/legal/legalCopy.ts'); const c = LEGAL[lang][doc], fill = s => completo ? s.replace(/\[\[[^\]]+\]\]/g, lang === 'es' ? 'dato de prueba' : 'test value') : s
@@ -66,7 +66,7 @@ async function lateFonts(browser, bad, rows) {
     await p.evaluate(() => document.activeElement && document.activeElement.blur()); await p.waitForTimeout(150)
     const m = await p.evaluate(() => { const R = e => e.getBoundingClientRect(), hd = document.querySelector('.cg-header')
       const hr = hd.getBoundingClientRect(); return { out: Math.max(0, ...[...hd.querySelectorAll('a, button')].filter(e => R(e).width).map(e => Math.round(R(e).right - hr.right))), ov: document.documentElement.scrollWidth - innerWidth, miss: /legalui\.|⚠|undefined/.test(document.body.innerText), cls: 0, headH: Math.round(R(hd).height), todos: document.querySelectorAll('.lgv7-todo').length, h1: document.querySelectorAll('h1').length, h2: document.querySelectorAll('.lgv7-art h2').length, ids: [...document.querySelectorAll('.lgv7-toc a')].every(a => document.querySelector(a.getAttribute('href'))), mark: document.querySelectorAll('.lgv7-todo b').length,
-        small: [...document.querySelectorAll('.lgv7 a, .lgv7 button, .lgv7 summary, .cg-header a, .cg-header button, .cg-footer a')].filter(e => { const r = R(e), cs = getComputedStyle(e); return r.width && cs.display !== 'inline' && cs.visibility !== 'hidden' && (r.height < 43.5 || r.width < 43.5) }).map(e => e.tagName + ':' + e.textContent.trim().slice(0, 18)) } })
+        small: [...document.querySelectorAll('.lgv7 a, .lgv7 button, .lgv7 summary, .cg-header a, .cg-header button, .v7-ft a')].filter(e => { const r = R(e), cs = getComputedStyle(e); return r.width && cs.display !== 'inline' && cs.visibility !== 'hidden' && (r.height < 43.5 || r.width < 43.5) }).map(e => e.tagName + ':' + e.textContent.trim().slice(0, 18)) } })
     m.cls = clsBefore; if (m.ov > 0) bad.push(`${tag} desborde ${m.ov}`); if (m.out > 1) bad.push(`${tag} la cabecera se sale +${m.out}px`); if (m.miss) bad.push(`${tag} texto sin clave`); if (m.small.length) bad.push(`${tag} táctil ${m.small.slice(0, 3)}`); if (m.cls > 0.1) bad.push(`${tag} CLS ${m.cls.toFixed(3)}`)
     if (m.h1 !== 1) bad.push(`${tag} h1=${m.h1}`); if (!m.ids) bad.push(`${tag} índice con enlaces rotos`)
     if (w >= 901 && !large && m.headH > 80) bad.push(`${tag} cabecera en varias filas (${m.headH}px)`)

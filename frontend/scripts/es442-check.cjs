@@ -49,7 +49,7 @@ const SIZES = [[1920, 1200], [1920, 960], [1440, 900], [1366, 768], [1280, 800],
     const m = await page.evaluate(() => {
       const doc = document.documentElement
       const edges = {}
-      for (const [k, s] of Object.entries({ barra: '.cg-header', heroe: '.v7-herobar', que: '#como-funciona', demo: '#ejemplo', recorrido: '#recorrido', privacidad: '#privacidad', hoy: '[data-slot="disponible"]', cierre: '.v7-final h2', pie: '.cg-footer' })) {
+      for (const [k, s] of Object.entries({ barra: '.cg-header', heroe: '.v7-herobar', que: '#como-funciona', demo: '#ejemplo', recorrido: '#recorrido', privacidad: '#privacidad', hoy: '[data-slot="disponible"]', cierre: '.v7-final h2', pie: '.v7-ft' })) {
         const e = document.querySelector(s); if (!e) continue
         const r = e.getBoundingClientRect(); edges[k] = [Math.round(r.left), Math.round(r.right)]
       }

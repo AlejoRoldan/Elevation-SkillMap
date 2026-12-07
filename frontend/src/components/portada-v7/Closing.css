@@ -1,9 +1,20 @@
-/* Velo claro/oscuro sobre los colores del amanecer para mantener el contraste del texto. */
-.v7 .v7-final { padding: clamp(2.5rem, 7vw, 5rem) clamp(1rem, 4vw, 3rem); border-radius: 1.5rem; background: linear-gradient(var(--v7-veil), var(--v7-veil)), linear-gradient(180deg, var(--sc-top1), var(--sc-mid1) 55%, var(--sc-hor1)); }
-/* ES-439: el cierre también va a todo el ancho; su contenido, en la columna. (% = ancho de la ventana menos los dos márgenes del marco.) */
-.v7 .v7-final { margin-inline: calc(-1 * var(--v7-gutter)); border-radius: 0; padding-inline: max(var(--v7-gutter), calc((100% + 2 * var(--v7-gutter) - var(--cg-wrap)) / 2)); } /* ES-442: a sangre en todos los anchos */
-/* ES-443: la frase de 18+ es una etiqueta como las del héroe; «¿Eres profesional…?» es un enlace discreto (más pequeño, subrayado, tinta) con su propio velo para el contraste. */
-.v7 .v7-final .v7-final__adults { width: fit-content; max-width: 100%; margin: 0 0 .6rem; padding: .3rem .9rem; border: 1px solid var(--v7-line); border-radius: 999px; background: var(--v7-card-a); font: 500 .875rem var(--v7-font-body); }
-.v7 .v7-final .v7-final__pro { position: relative; width: fit-content; max-width: 100%; margin: 0; isolation: isolate; }
-.v7 .v7-final .v7-final__pro::before { content: ""; position: absolute; z-index: -1; inset: -.9rem calc(-1 * min(2.5rem, var(--v7-gutter))); background: radial-gradient(closest-side, var(--v7-velo-t) 0%, var(--v7-velo-t) 55%, transparent 100%); }
+/* ES-446: cierre del diseño aprobado: paisaje del amanecer a sangre, texto centrado arriba sobre un velo difuminado (sin bordes) y la escena abajo.
+   --low es la parte baja del lienzo que ocupa el paisaje (lo lee el motor). Mientras carga se ve el cielo en CSS. */
+.v7 .v7-final { position: relative; isolation: isolate; overflow: hidden; display: block; margin-inline: calc(-1 * var(--v7-gutter)); padding: clamp(1.4rem, 3vw, 2rem) var(--v7-gutter) clamp(200px, 23svh, 240px); min-height: clamp(460px, 56svh, 520px); border-radius: 0; background: linear-gradient(180deg, var(--sc-top1), var(--sc-mid1) 55%, var(--sc-hor1)); text-align: center; }
+.v7 .v7-final__scene { position: absolute; inset: 0; z-index: -2; }
+.v7 .v7-final__scene .sc-scene { --low: .52; position: absolute; inset: 0; height: 100%; min-height: 0; max-height: none; }
+.v7 .v7-final__wrap { position: relative; isolation: isolate; width: fit-content; max-width: 100%; margin-inline: auto; display: flex; flex-direction: column; align-items: center; gap: .35rem; }
+.v7 .v7-final__wrap::before { content: ""; position: absolute; z-index: -1; inset: -3rem -9rem; background: radial-gradient(closest-side, var(--v7-velo-t) 0%, var(--v7-velo-t) 60%, transparent 100%); pointer-events: none; }
+.v7 .v7-final .v7-final__wrap h2 { margin: 0; font-size: clamp(1.8rem, 2.8vw, 2.8rem); line-height: 1.1; overflow-wrap: anywhere; }
+.v7 .v7-final p { margin: 0; font-size: 1rem; }
+.v7 .v7-final .v7-actions { justify-content: center; margin: .5rem 0 .35rem; }
+.v7 .v7-final .v7-btn { width: auto; } /* también en móvil van uno al lado del otro, como en el diseño */
+.v7 .v7-final .v7-final__adults { width: fit-content; max-width: 100%; padding: .25rem .9rem; border-radius: 999px; background: var(--v7-card); font: 500 .92rem var(--v7-font-body); }
+.v7 .v7-final .v7-final__pro { width: fit-content; max-width: 100%; margin-top: .55rem; border-radius: 1rem; background: var(--v7-velo-t); box-shadow: 0 0 .9rem .6rem var(--v7-velo-t); } /* el velo se alarga bajo el enlace, sin borde: con letra grande queda sobre el cielo claro */
 .v7 .v7-final .v7-final__pro a { color: var(--v7-ink); font-size: .95rem; font-weight: 500; text-underline-offset: 4px; }
+@media (max-width: 900px) {
+  .v7 .v7-final { min-height: 600px; padding-bottom: 260px; }
+  .v7 .v7-final__scene .sc-scene { --low: .4; }
+}
+/* el cierre llega hasta el pie: sin hueco entre el paisaje y la franja */
+.cg.cg-frame:has(.v7) :is(.cg-body, .cg-main) { padding-bottom: 0; }

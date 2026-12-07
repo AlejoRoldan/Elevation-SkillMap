@@ -8,7 +8,7 @@ const hero = read('../src/components/portada-v7/HeroV7.tsx'), box = read('../src
 const catalog = read('../../shared/landing-content.json') + read('../../shared/landing-content-v7.json')
 
 test('ES-423: el contenedor monta el héroe y el héroe monta la escena con etapa, pausa, movimiento reducido y estado en texto', () => {
-  assert.match(box, /<HeroV7 text=\{text\} optional=\{optional\} \/>/)
+  assert.match(box, /<HeroV7 text=\{text\} optional=\{optional\} paused=\{paused\} onTogglePause=/)
   assert.match(box, /const text = \(key: string\) => landingV7Text\(key, lang, values\)/) // ES-422: sin esto las claves de la v7 saldrían como su nombre
   assert.match(hero, /<AmanecerScene stage=\{stage\} paused=\{paused\} reducedMotion=\{reducedMotion\} foreground clearance=\{clearance\} status=/)
   assert.match(hero, /useSceneAutoplay\(\{ paused, reducedMotion \}\)/)

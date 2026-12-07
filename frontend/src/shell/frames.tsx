@@ -29,7 +29,7 @@ const drawerGroups = (groups: NavGroup[], menu: NavItem[], c: ShellCopy, fallbac
 ]
 
 /** Público: marca, «Cómo funciona», «Privacidad», «Entrar» y «Crear cuenta». */
-export function PublicFrame({ children, migrated = false, mobileMenu = false, termsLink = false }: { children: ReactNode; migrated?: boolean; /** ES-419 (portada v7): en ≤ 900 px la navegación pública va en el cajón del marco. */ mobileMenu?: boolean; /** ES-444: las páginas legales añaden «Términos de uso» a la navegación (y al cajón). */ termsLink?: boolean }) {
+export function PublicFrame({ children, migrated = false, mobileMenu = false, termsLink = false, footer = true }: { /** ES-446: pie propio (portada v7 y páginas legales). */ footer?: boolean | ReactNode; children: ReactNode; migrated?: boolean; /** ES-419 (portada v7): en ≤ 900 px la navegación pública va en el cajón del marco. */ mobileMenu?: boolean; /** ES-444: las páginas legales añaden «Términos de uso» a la navegación (y al cajón). */ termsLink?: boolean }) {
   const { c } = useShellCopy()
   const items: NavItem[] = termsLink ? PUBLIC_NAV.flatMap(item => item.to === '/manifiesto' ? [item, { to: '/terminos', label: 'terms' as const }] : [item]) : PUBLIC_NAV
   return (
@@ -37,6 +37,7 @@ export function PublicFrame({ children, migrated = false, mobileMenu = false, te
       drawer={mobileMenu ? { groups: [{ title: null, items: [...items, { to: '/login?mode=register', label: 'signUp' }] }], name: '', roleLabel: '', guest: true } : undefined}
       nav={<nav className="cg-nav cg-nav--grid" aria-label={c.how}>{items.map(item => <NavLink key={item.label} to={item.to}>{c[item.label]}</NavLink>)}<NavLink className="cg-btn" to="/login?mode=register">{c.signUp}</NavLink></nav>}
       theme={migrated ? 'system' : 'light'}
+      footer={footer}
     >{children}</Frame>
   )
 }

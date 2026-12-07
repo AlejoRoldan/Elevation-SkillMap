@@ -67,8 +67,9 @@ test('ES-444: la cabecera lleva «Crear cuenta» e «Iniciar sesión» y las pá
   const frames = read('../src/shell/frames.tsx'), copy = read('../src/shell/copy.ts')
   assert.match(frames, /termsLink/); assert.match(frames, /to="\/login\?mode=register">\{c\.signUp\}/); assert.match(read('../src/shell/nav.ts'), /label: 'signIn'/)
   assert.match(copy, /terms: 'Términos de uso'/); assert.match(copy, /terms: 'Terms of use'/)
-  for (const file of ['../src/legal/LegalPage.tsx', '../src/pages/ManifestoPage.tsx']) assert.match(read(file), /<PublicFrame migrated mobileMenu termsLink>/)
-  const foot = read('../src/legal/LegalFooter.tsx')
+  for (const file of ['../src/legal/LegalPage.tsx', '../src/pages/ManifestoPage.tsx']) assert.match(read(file), /<PublicFrame migrated mobileMenu termsLink footer=\{<LegalFooter \/>\}>/)
+  const foot = read('../src/components/portada-v7/FooterV7.tsx') // ES-446: mismo pie que la portada
+  assert.match(read('../src/legal/LegalFooter.tsx'), /<FooterV7 /)
   for (const route of ['/privacidad', '/terminos', '/manifiesto']) assert.ok(foot.includes(`to="${route}"`), route)
   assert.match(legalUiCopy.es.footerTerms, /^Términos de uso$/); assert.match(legalUiCopy.en.footerTerms, /^Terms of use$/)
 })

@@ -10,8 +10,8 @@ const byKey = Object.fromEntries(catalog.map(e => [e.key, e]))
 
 test('ES-426: el pie enlaza privacidad, términos y manifiesto, con textos ES/EN y rutas que existen', () => {
   const app = read('../src/App.tsx')
-  for (const [route, key] of [['/privacidad', 'landing.footer.privacy'], ['/terminos', 'landing.portada.footer.terms'], ['/manifiesto', 'landing.portada.footer.manifest']]) {
-    assert.ok(box.includes(`<Link to="${route}">{text('${key}')}</Link>`), route)
+  for (const [route, key] of [['/privacidad', 'landing.trust.policy'], ['/terminos', 'landing.portada.footer.terms'], ['/manifiesto', 'landing.portada.footer.manifest']]) {
+    assert.ok(read('../src/components/portada-v7/FooterV7.tsx').includes(`<Link to="${route}">{text('${key}')}</Link>`), route) // ES-446: el pie es un componente
     assert.ok(app.includes(`path="${route}"`), `ruta ${route}`)
     assert.ok(byKey[key].es && byKey[key].en, key)
   }

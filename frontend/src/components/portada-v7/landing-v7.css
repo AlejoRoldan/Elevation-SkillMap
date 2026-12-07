@@ -11,7 +11,7 @@
 .cg.cg-frame:has(:is(.v7, .lgv7))[data-theme='dark'] { --v7-bg:#090c26; --v7-ink:#eef0ff; --v7-muted:#b6bbe3; --v7-line:rgba(160,168,255,.24); --v7-card:#121638; --v7-card-a:rgba(18,22,56,.82); --v7-veil:rgba(9,12,38,.62); --v7-ind:#aeadff; --v7-ind2:#c4a8ff; --v7-on-ind:#090c26; --v7-coral:#ff8a9d; --v7-gold:#ffc468; --v7-teal:#5fd3c2; --v7-soft-ind:#1a1f55; --v7-soft-teal:#0f2f30; --v7-soft-gold:#3a2d12; --v7-soft-coral:#3b1626; --v7-shadow:0 2px 14px rgba(0,0,0,.35),0 18px 40px rgba(0,0,0,.3); --sc-top0:#0c1030; --sc-top1:#15175a; --sc-mid0:#141a48; --sc-mid1:#5a2b78; --sc-hor0:#1c2357; --sc-hor1:#a14670; --sc-far0:#262d66; --sc-far1:#4a3a8c; --sc-mid-r0:#1b2154; --sc-mid-r1:#2c2373; --sc-mass0:#161b44; --sc-mass1:#0c1a44; --sc-mass-b0:#10143a; --sc-mass-b1:#070f2c; --sc-mead0:#10293a; --sc-mead1:#0f4d4b; --sc-mead-b0:#0c1f30; --sc-mead-b1:#08302f; --sc-tree0:#0b1a2b; --sc-tree1:#062a2a; --sc-glow:#ff9d8a; --sc-sun:#ffe9b0; --sc-cloud:#c9b8ff; --sc-lit:#ff9a7e; --sc-rim:#ffd6a0; --sc-snow:#f1ecff; --sc-reach-a:rgba(255,200,120,.5); --sc-reach-b:rgba(255,200,120,.03); --sc-ring:#ffe9b0; --sc-trail:#ffe9b0; --sc-mark:#ffffff; --sc-mark-ring:#090c26; --sc-flag:#ff8a9d; --sc-flag-pole:#ffffff; --sc-stars:.9; }
 /* ES-442: UNA medida para barra, héroe, secciones, cierre y pie: margen --v7-gutter y contenido hasta --cg-wrap. Los fondos van a sangre. */
 .cg.cg-frame:has(:is(.v7, .lgv7)) { --v7-gutter: clamp(16px, 4.17vw, 80px); --cg-wrap: 1760px; padding-left: max(var(--v7-gutter), env(safe-area-inset-left, 0px)); padding-right: max(var(--v7-gutter), env(safe-area-inset-right, 0px)); }
-.v7 > [data-slot]:not([data-slot="heroe"], [data-slot="cierre"]), .v7 > .v7-legal { width: 100%; max-width: var(--cg-wrap); margin-inline: auto; }
+.v7 > [data-slot]:not([data-slot="heroe"], [data-slot="cierre"]){ width: 100%; max-width: var(--cg-wrap); margin-inline: auto; }
 /* cabecera flotante en píldora */
 .cg.cg-frame:has(:is(.v7, .lgv7)) > .cg-header { position: sticky; top: 0.5rem; z-index: 50; margin-top: 0.5rem; padding: 0.15rem 0.6rem 0.15rem 1.4rem; border: 1px solid var(--v7-line); border-radius: 2rem; background: var(--v7-card); box-shadow: var(--v7-shadow); }
 .cg.cg-frame:has(:is(.v7, .lgv7)) .cg-brand { font: 400 1.7rem var(--v7-font-display); letter-spacing: -0.01em; text-transform: none; }
@@ -31,7 +31,4 @@
 @media (max-width: 600px) { .v7-btn { box-sizing: border-box; width: 100%; } }
 /* ES-426: enlaces legales del pie y área táctil de los enlaces en línea (V7-4). */
 /* ES-443: los enlaces del pie van alineados con la frase del pie del marco (mismo borde izquierdo), sin separadores sueltos; en móvil, uno por línea. Quedan pegados al cierre, no a un hueco de sección. */
-.v7 > .v7-legal { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 0 1.5rem; margin-top: calc(1.2rem - var(--v7-gap, 3.5rem)); margin-bottom: -0.8rem; font-size: 0.95rem; }
-@media (max-width: 600px) { .v7 > .v7-legal { flex-direction: column; } }
-.v7 .v7-legal a, .v7 .v7-notice a, .v7 .v7-final p a { display: inline-flex; align-items: center; min-height: 44px; }
-.v7 .v7-legal a { color: var(--v7-ind); text-decoration: underline; }
+.v7 .v7-notice a, .v7 .v7-final p a { display: inline-flex; align-items: center; min-height: 44px; }

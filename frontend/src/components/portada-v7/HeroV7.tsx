@@ -25,10 +25,9 @@ const Icon = ({ paused }: { paused: boolean }) => (
 )
 
 /** `optional` devuelve '' si la clave aún no está en el catálogo (la etiqueta no se inventa). */
-export default function HeroV7({ text, optional }: { text: (key: string) => string; optional: (key: string) => string }) {
+export default function HeroV7({ text, optional, paused, onTogglePause }: { text: (key: string) => string; optional: (key: string) => string; paused: boolean; onTogglePause: () => void }) {
   const p = (key: string) => text(`landing.portada.${key}`)
   const h = (key: string) => p(`hero.${key}`)
-  const [paused, setPaused] = useState(false)
   const reducedMotion = useReducedMotion()
   const { stage } = useSceneAutoplay({ paused, reducedMotion })
   const [touch] = useState(coarse)
@@ -64,7 +63,7 @@ export default function HeroV7({ text, optional }: { text: (key: string) => stri
             <li><i className="v7-glyph v7-glyph--flag" />{h('flag')}</li>
             <li><i className="v7-glyph v7-glyph--reach" />{h('reach')}</li>
           </ul>
-          <button type="button" className="v7-chip" onClick={() => setPaused(value => !value)}><Icon paused={paused} />{paused ? h('play') : h('pause')}</button>
+          <button type="button" className="v7-chip" onClick={onTogglePause}><Icon paused={paused} />{paused ? h('play') : h('pause')}</button>
         </div>
         <p className="v7-caption">{h('caption')} <span>{h(touch ? 'hint_touch' : 'hint_mouse')}</span></p>
       </div>

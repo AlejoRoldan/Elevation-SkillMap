@@ -40,6 +40,8 @@ export type SceneOptions = {
   foreground?: boolean
   /** ES-443: y (en la ventana) del borde de arriba de lo que se superpone a la escena; la montaña se baja lo justo para que el primer plano quede por encima. */
   clearance?: () => number | null
+  /** ES-446 (cierre): el paisaje ocupa solo la parte baja del lienzo (CSS `--low`), con aves; `speed` acelera nubes y aves; `from` es la luz inicial y `reach` sustituye el alcance de la etapa. */
+  low?: boolean; birds?: boolean; speed?: number; from?: number; reach?: number
 }
 
 export function createScene(canvas: HTMLCanvasElement, options: SceneOptions): Scene | null {
@@ -50,7 +52,7 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions): S
   let visible = true
   let hidden = document.hidden
   let frames = 0, raf = 0, last = 0, lastDraw = 0, time = 0, need = false
-  let W = 0, H = 0, dpr = 1, sy = 1
+  let W = 0, H = 0, dpr = 1, sy = 1, oy = 0 // oy: desplazamiento vertical del paisaje (ES-446)
   let light = 0, lightTarget = 0, reach = 0, reachTarget = 0, trailAmount = 0, trailTarget = 0, flag = 0, flagTarget = 0, pointer = 0, pointerTarget = 0
   let dense: Point[] = []
   let lengths: number[] = []
@@ -66,7 +68,7 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions): S
   }
 
   function buildTrail() {
-    const k = trailKeys().map(([x, y]): Point => [x * W, y * H * sy])
+    const k = trailKeys().map(([x, y]): Point => [x * W, oy + y * H * sy])
     const out: Point[] = []
     for (let i = 0; i < k.length - 1; i++) {
       const p0 = k[Math.max(0, i - 1)], p1 = k[i], p2 = k[i + 1], p3 = k[Math.min(k.length - 1, i + 2)]
@@ -138,18 +140,26 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions): S
       g2.globalAlpha = 1
     }
     // sol: sale por detrás de las montañas con la luz
-    const sunX = (0.52 + nx * 0.008) * W, sunY = (0.80 - 0.50 * p) * H, glowR = H * (0.22 + 0.30 * p)
+    const sunX = (0.52 + nx * 0.008) * W, sunY = oy + (0.80 - 0.50 * p) * H * (oy ? sy : 1), glowR = H * (0.22 + 0.30 * p)
     g = g2.createRadialGradient(sunX, sunY, 0, sunX, sunY, glowR); g.addColorStop(0, fade(c.glow, 0.85 * p)); g.addColorStop(0.35, fade(c.glow, 0.38 * p)); g.addColorStop(1, fade(c.glow, 0)); g2.fillStyle = g; g2.fillRect(0, 0, W, H)
     if (p > 0.02) { g2.fillStyle = fade(c.sun, Math.min(1, p * 1.4)); g2.beginPath(); g2.arc(sunX, sunY, H * 0.042, 0, 7); g2.fill() }
     // nubes a la deriva
     for (let i = 0; i < 3; i++) {
-      const cx = ((i * 0.37 + 0.1 + t * (0.004 + i * 0.0015)) % 1.5 - 0.25 + nx * 0.012) * W, cy = (0.16 + i * 0.1) * H, cw = (0.16 + i * 0.04) * W
+      const cx = ((i * 0.37 + 0.1 + t * (0.004 + i * 0.0015) * (options.speed ?? 1)) % 1.5 - 0.25 + nx * 0.012) * W, cy = (0.16 + i * 0.1) * H, cw = (0.16 + i * 0.04) * W
       g = g2.createRadialGradient(cx, cy, 0, cx, cy, cw); g.addColorStop(0, fade(c.cloud, 0.55 * (0.45 + 0.55 * p))); g.addColorStop(1, fade(c.cloud, 0))
       g2.save(); g2.translate(0, cy); g2.scale(1, 0.22); g2.translate(0, -cy); g2.fillStyle = g; g2.beginPath(); g2.arc(cx, cy, cw, 0, 7); g2.fill(); g2.restore()
     }
+    if (options.birds) {
+      g2.save(); g2.strokeStyle = c.markRing; g2.globalAlpha = 0.75; g2.lineWidth = 2 * d; g2.lineCap = 'round'
+      for (let i = 0; i < 5; i++) {
+        const bx = (((t * 0.055 + i * 0.045 + (i % 2) * 0.02) % 1.3) - 0.12) * W, by = (oy ? oy + 0.045 * H : 0.2 * H) + (i % 3) * 14 * d + Math.sin(t * 1.3 + i) * 6 * d, bw = (9 + (i % 3) * 2) * d, flap = Math.sin(t * 7 + i * 1.7) * bw * 0.45
+        g2.beginPath(); g2.moveTo(bx - bw, by - flap); g2.quadraticCurveTo(bx - bw * 0.4, by - bw * 0.35, bx, by); g2.quadraticCurveTo(bx + bw * 0.4, by - bw * 0.35, bx + bw, by - flap); g2.stroke()
+      }
+      g2.restore()
+    }
     // cordilleras lejanas (niebla hacia el horizonte)
     const horizon = mix(c.hor0, c.hor1, p)
-    g2.save(); g2.scale(1, sy)
+    g2.save(); g2.translate(0, oy); g2.scale(1, sy)
     ridgePath(far, nx * W * 0.018, 90); g = g2.createLinearGradient(0, H * 0.5, 0, H * 0.84); g.addColorStop(0, mix(c.far0, c.far1, p)); g.addColorStop(1, horizon); g2.fillStyle = g; g2.fill()
     ridgePath(mid, nx * W * 0.03, 100); g = g2.createLinearGradient(0, H * 0.6, 0, H * 0.86); g.addColorStop(0, mix(c.mid_r0, c.mid_r1, p)); g.addColorStop(1, horizon); g2.fillStyle = g; g2.fill()
     // la montaña (ES-442: con `rise` crece desde la base a medida que entra la luz)
@@ -179,7 +189,7 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions): S
     if (foreground) drawForeground(g2, c, p, d)
     // tu luz: lo que ya puedes respaldar
     if (reach > 0.003) {
-      const rx = YOU[0] * W, ry = YOU[1] * H * sy + 10 * d, a = reach * H * 1.55, b = a * 0.26
+      const rx = YOU[0] * W, ry = oy + YOU[1] * H * sy + 10 * d, a = reach * H * 1.55, b = a * 0.26
       g2.save(); g2.translate(rx, ry); g2.scale(1, b / a); g = g2.createRadialGradient(0, 0, 0, 0, 0, a); g.addColorStop(0, c.reachA); g.addColorStop(1, c.reachB); g2.fillStyle = g; g2.beginPath(); g2.arc(0, 0, a, 0, 7); g2.fill(); g2.restore()
       g2.setLineDash([7 * d, 8 * d]); g2.lineDashOffset = -t * 16 * d; g2.strokeStyle = c.ring; g2.lineWidth = 2 * d; g2.beginPath(); g2.ellipse(rx, ry, a, b, 0, 0, 7); g2.stroke(); g2.setLineDash([])
     }
@@ -197,7 +207,7 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions): S
       g2.setLineDash([0.5 * d, 9 * d]); g2.lineDashOffset = -t * 22 * d; g2.strokeStyle = c.trail; g2.lineWidth = 3.6 * d; g2.stroke(); g2.restore()
     }
     // tú estás aquí
-    if (!options.plain) { const mx = YOU[0] * W, my = YOU[1] * H * sy, pulse = still ? 0.5 : (t * 0.7) % 1
+    if (!options.plain) { const mx = YOU[0] * W, my = oy + YOU[1] * H * sy, pulse = still ? 0.5 : (t * 0.7) % 1
     g2.fillStyle = c.mark; g2.globalAlpha = 0.4 * (1 - pulse); g2.beginPath(); g2.arc(mx, my, (10 + pulse * 28) * d, 0, 7); g2.fill(); g2.globalAlpha = 1
     g2.beginPath(); g2.arc(mx, my, 9 * d, 0, 7); g2.fillStyle = c.mark; g2.fill(); g2.lineWidth = 3.5 * d; g2.strokeStyle = c.markRing; g2.stroke() }
     // bandera: tu siguiente paso
@@ -244,6 +254,8 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions): S
     W = canvas.width; H = canvas.height
     const style = getComputedStyle(canvas)
     sy = parseFloat(style.getPropertyValue('--sy')) || 1
+    oy = 0
+    if (options.low) { sy = parseFloat(style.getPropertyValue('--low')) || 0.55; oy = H * (1 - sy) }
     foreground = !!options.foreground && style.getPropertyValue('--fg').trim() === '1'
     // ES-443: con primer plano, la montaña baja lo justo para que las lomas queden por encima de la barra de abajo.
     const top = foreground ? options.clearance?.() ?? null : null
@@ -253,7 +265,7 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions): S
     refresh()
   }
 
-  const setTargets = (stage: Stage) => { const s = STAGES[stage]; lightTarget = s.light; reachTarget = options.plain ? 0 : s.reach; trailTarget = options.plain ? 0 : s.trail; flagTarget = options.plain ? 0 : s.flag } // ES-424: `plain` = solo terreno y luz
+  const setTargets = (stage: Stage) => { const s = STAGES[stage]; lightTarget = s.light; reachTarget = options.plain ? 0 : options.reach ?? s.reach; trailTarget = options.plain ? 0 : s.trail; flagTarget = options.plain ? 0 : s.flag } // ES-424: `plain` = solo terreno y luz
   const onVisibility = () => { hidden = document.hidden; if (hidden) { cancelAnimationFrame(raf); raf = 0 } else refresh() }
   const onMove = (event: PointerEvent) => { if (reduced || paused || options.rise) return; const box = canvas.getBoundingClientRect(); pointerTarget = (event.clientX - box.left) / box.width - 0.5; refresh() }
   const onLeave = () => { pointerTarget = 0; refresh() }
@@ -271,6 +283,7 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions): S
   scheme.addEventListener('change', refreshColors)
 
   readColors(); setTargets(options.stage)
+  light = options.from ?? light
   if (paused || reduced) settle()
   resize()
 

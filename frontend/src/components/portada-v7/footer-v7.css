@@ -1,0 +1,9 @@
+/* ES-446: pie aprobado (.ft del prototipo). Mismo ancho que la barra y las secciones; los colores --v7-* los pone el marco de la portada y de las páginas legales. */
+.cg.cg-frame .v7-ft { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .3rem 2rem; width: 100%; max-width: var(--cg-wrap); margin-inline: auto; padding: 1rem 0 2rem; font: 400 .9rem/1.5 var(--v7-font-body); color: var(--v7-muted); }
+.cg.cg-frame .v7-ft nav { display: flex; flex-wrap: wrap; gap: 0 1.4rem; }
+.cg.cg-frame .v7-ft a { display: inline-flex; align-items: center; min-height: var(--cg-touch); color: var(--v7-ind); text-decoration: underline; text-underline-offset: 4px; }
+.cg.cg-frame .v7-ft a:focus-visible { outline: var(--cg-focus) solid var(--v7-ind2); outline-offset: 3px; }
+/* la línea de arriba va de borde a borde, como en el diseño */
+.cg.cg-frame .v7-ft { position: relative; }
+.cg.cg-frame .v7-ft::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: var(--v7-line); box-shadow: 0 0 0 100vmax var(--v7-line); clip-path: inset(0 -100vmax); } /* sin 100vw: con la barra de desplazamiento visible desbordaba 8 px */
+@media (max-width: 700px) { .cg.cg-frame .v7-ft, .cg.cg-frame .v7-ft nav { flex-direction: column; align-items: flex-start; } }

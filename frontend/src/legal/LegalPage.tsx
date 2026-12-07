@@ -80,7 +80,7 @@ export function LegalPage({ doc }: { doc: LegalDoc }) {
     <li key={item.id}><a href={`#${item.id}`} aria-current={!mobile && active === item.id ? 'true' : undefined} onClick={event => jumpTo(event, item.id, () => { if (mobile && tocMobile.current) { tocMobile.current.open = false } })}>{item.heading}</a></li>
   ))
   return (
-    <PublicFrame migrated mobileMenu termsLink>
+    <PublicFrame migrated mobileMenu termsLink footer={<LegalFooter />}>
       <div className="lgv7">
         <div className="lgv7-doc">
           {model.toc.length > 0 && <nav className="lgv7-toc" aria-label={t('legalui.toc')}><p className="lgv7-toc__h">{t('legalui.toc')}</p><ol>{toc(false)}</ol></nav>}
@@ -105,7 +105,6 @@ export function LegalPage({ doc }: { doc: LegalDoc }) {
             </nav>
           </div>
         </div>
-        <LegalFooter />
       </div>
     </PublicFrame>
   )

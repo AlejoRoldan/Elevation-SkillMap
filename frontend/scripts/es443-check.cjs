@@ -12,7 +12,8 @@ const ok = (cond, name) => { checks++; if (!cond) { console.log(`FALLA ${name}`)
 const SIZES = [[1920, 1200], [1920, 960], [1920, 800], [1440, 900], [1366, 768], [1366, 640], [1280, 800], [1024, 768], [768, 1024], [390, 844], [320, 700]]
 // selector, contraste mínimo (3 = texto grande, 4,5 = normal)
 const TEXTS = [['.v7-hero__text .v7-eyebrow', 4.5], ['.v7-hero__text h1', 3], ['.v7-hero__text h1 em', 3], ['.v7-hero__text .v7-sentence', 4.5], ['.v7-hero__text .v7-link', 4.5], ['.v7-hero__text .v7-btn', 4.5],
-  ['.v7-hero .v7-facts li', 4.5], ['.v7-key li', 4.5], ['.v7-chip', 4.5], ['.v7-caption', 4.5], ['.v7-final__pro a', 4.5], ['.v7-final__adults', 4.5]]
+  ['.v7-hero .v7-facts li', 4.5], ['.v7-key li', 4.5], ['.v7-chip', 4.5], ['.v7-caption', 4.5], ['.v7-final__pro a', 4.5], ['.v7-final__adults', 4.5],
+  ['.v7-final h2', 3], ['.v7-final__wrap > p:not([class])', 4.5], ['.v7-final .v7-btn', 4.5], ['.v7-ft span', 4.5], ['.v7-ft a', 4.5]] // ES-446: cierre sobre el paisaje y pie
 
 async function contrast(page) {
   // Se recorre la página por pantallas (sin captura de página completa: ésta cambia la letra del navegador y los tamaños). En cada una se oculta el texto y se
@@ -85,14 +86,14 @@ async function openPage(browser, { width, height, large, scheme, lang, motion })
       const doc = document.documentElement
       const facts = [...document.querySelectorAll('.v7-hero .v7-facts li')].map((e) => { const c = getComputedStyle(e); return [c.fontSize, c.fontWeight, c.backgroundColor, c.paddingLeft, c.borderTopWidth].join('|') })
       const hero = r('.v7-hero'), header = r('.cg-header'), text = r('.v7-hero__text'), bar = r('.v7-herobar'), btn = r('.v7-hero .v7-btn'), link = r('.v7-hero .v7-link'), lastFact = r('.v7-hero .v7-facts li:last-child')
-      const legalLinks = [...document.querySelectorAll('.v7-legal a')].map((e) => e.getBoundingClientRect())
-      const foot = document.querySelector('.cg-footer span'), footLeft = foot ? foot.getBoundingClientRect().left : null
+      const legalLinks = [...document.querySelectorAll('.v7-ft a')].map((e) => e.getBoundingClientRect())
+      const foot = document.querySelector('.v7-ft span'), footLeft = foot ? foot.getBoundingClientRect().left : null
       const today = [...document.querySelectorAll('.v7-today li')].map((e) => Math.round(e.getBoundingClientRect().height))
       const ladder = r('.v7-ladder'), unavail = r('.v7-stop__unavail'), pro = r('.v7-final__pro'), cards = [...document.querySelectorAll('.v7-stop')].map((e) => e.getBoundingClientRect().bottom)
       const sun = (() => { const c = document.querySelector('.v7-viz canvas'); if (!c) return null; const b = c.getBoundingClientRect(); return { x: b.left + 0.52 * b.width, r: b.height * 0.042 } })()
       return { vw: doc.clientWidth, over: doc.scrollWidth - doc.clientWidth, facts, hero, header, text, bar, btn, link, lastFact, legalLinks: legalLinks.map((b) => ({ l: b.left, t: b.top, b: b.bottom, r: b.right })), footLeft, today, ladder, unavail, pro, cards,
         sun, gauge: !!document.querySelector('.v7-gauge, .v7-lbl, .v7-marks'), chips: document.querySelectorAll('.v7-herobar .v7-chip').length, buttons: document.querySelectorAll('.v7-hero__text .v7-btn').length, compact: document.querySelector('.cg-header')?.hasAttribute('data-compact'),
-        root: getComputedStyle(doc).fontSize, dot: /·/.test(document.querySelector('.v7-legal')?.textContent ?? ''), eyebrowSep: getComputedStyle(document.querySelector('.v7-eyebrow__sep') ?? document.body).display, canvasOk: !!document.querySelector('.v7-viz canvas') }
+        root: getComputedStyle(doc).fontSize, dot: /·/.test(document.querySelector('.v7-ft')?.textContent ?? ''), eyebrowSep: getComputedStyle(document.querySelector('.v7-eyebrow__sep') ?? document.body).display, canvasOk: !!document.querySelector('.v7-viz canvas') }
     })
     ok(m.over <= 0, `${tag} sin desplazamiento horizontal (${m.over})`)
     ok(m.pro && m.pro.w > 0, `${tag} el enlace «¿Eres profesional…?» del cierre está presente (build con VITE_ENABLE_LANDING_PROFESSIONALS=true)`)
@@ -118,8 +119,10 @@ async function openPage(browser, { width, height, large, scheme, lang, motion })
     // recorrido: el aviso del catálogo va siempre bajo la última tarjeta, a todo el ancho de la lista
     ok(m.unavail && m.unavail.t >= Math.max(...m.cards) - 1, `${tag} aviso del catálogo bajo las tarjetas (${m.unavail && Math.round(m.unavail.t)} < ${Math.round(Math.max(...m.cards))})`)
     // pie: enlaces alineados con la frase del pie; en móvil, uno por línea y sin «·»
-    ok(m.legalLinks.length === 3 && Math.abs(m.legalLinks[0].l - m.footLeft) <= 2, `${tag} enlaces del pie alineados con la frase del pie (${m.legalLinks[0]?.l} vs ${m.footLeft})`)
-    if (width <= 600) ok(m.legalLinks.every((b, i, a) => i === 0 || b.t >= a[i - 1].b - 1), `${tag} pie: un enlace por línea`)
+    ok(m.legalLinks.length === 3, `${tag} el pie tiene los tres enlaces`)
+    if (width <= 700) ok(Math.abs(m.legalLinks[0].l - m.footLeft) <= 2, `${tag} enlaces del pie alineados con la frase (${m.legalLinks[0]?.l} vs ${m.footLeft})`)
+    else ok(m.legalLinks[0].l > m.footLeft + 100 || (Math.abs(m.legalLinks[0].l - m.footLeft) <= 2 && m.legalLinks.every((b) => Math.abs(b.t - m.legalLinks[0].t) <= 1)), `${tag} enlaces del pie a la derecha de la frase, o juntos en la línea de abajo si no caben (${m.legalLinks[0]?.l} vs ${m.footLeft})`)
+    if (width <= 700) ok(m.legalLinks.every((b, i, a) => i === 0 || b.t >= a[i - 1].b - 1), `${tag} pie: un enlace por línea`)
     ok(!m.dot, `${tag} sin «·» en el pie`)
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/${tag.replace(/ /g, "_")}_heroe.png` })
     // contraste sobre píxeles reales (héroe, leyenda, recorrido y cierre)

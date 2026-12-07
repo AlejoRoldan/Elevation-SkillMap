@@ -67,7 +67,7 @@ export function ManifestoPage() {
     // QA-503-01: mientras carga no se pinta ninguna de las dos disposiciones (ni el pie): solo el aviso para lectores de pantalla; así nada visible cambia de sitio cuando llega el texto.
     if (state.status === 'loading') return <PublicFrame migrated mobileMenu termsLink><div className="lgv7" data-loading><p role="status" aria-live="polite" className="cg-sr">{t('manifest_public_loading')}</p></div></PublicFrame>
     return (
-      <PublicFrame migrated mobileMenu termsLink>
+      <PublicFrame migrated mobileMenu termsLink footer={<LegalFooter />}>
         <div className="lgv7">
           {empty ? (
             <article className="lgv7-empty" aria-labelledby="manifesto-title">
@@ -96,7 +96,6 @@ export function ManifestoPage() {
               </div>
             </article>
           )}
-          <LegalFooter />
         </div>
       </PublicFrame>
     )

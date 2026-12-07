@@ -75,7 +75,7 @@ test('ES-425: el contenedor monta cada sección en su hueco y respeta las bander
   assert.match(box, /\n\s*<div id="privacidad"[^\n]*<Privacy text=\{text\} \/>/) // ES-426: la privacidad no depende de ninguna bandera
   assert.match(box, /\{professionals && <div data-slot="profesionales"><Professional text=\{text\} \/>/)
   assert.match(box, /\{trust && <div data-slot="preguntas"><Faq text=\{text\} \/>/)
-  for (const tag of ['<Journey text={text} />', '<Today text={text} />', '<Closing text={text} optional={optional} professionals={professionals} />']) assert.ok(box.includes(tag), tag)
+  for (const tag of ['<Journey text={text} />', '<Today text={text} />', '<Closing text={text} optional={optional} professionals={professionals} paused={paused} />']) assert.ok(box.includes(tag), tag)
   for (const name of NAMES) assert.doesNotMatch(read(`${DIR}${name}.tsx`), />\s*[A-Za-zÁÉÍÓÚáéíóú][^<>{}=()]{3,}<\//, `${name}: sin texto escrito en el JSX`)
   assert.doesNotMatch(read('pages/LandingPage.tsx'), /Journey|Privacy|landingV7Content|landing-content-v7/)
 })
