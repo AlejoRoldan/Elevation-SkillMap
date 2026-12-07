@@ -20,8 +20,10 @@ import '../skill-map/skillMap.css'
 import '../skill-map/radar.css'
 import '../skill-map/mapCartografia.css' // ES-160: el mapa usa los tokens de Cartografía (claro/oscuro)
 import '../skill-map/aiCartografia.css' // ES-161: panel de análisis con IA y diálogo de revocación
+import '../skill-map/mapV7.css'
 
 const backend = import.meta.env.VITE_BACKEND_URL ?? (import.meta.env.DEV ? 'http://localhost:8080' : '')
+const mapV7 = import.meta.env.VITE_ENABLE_LANDING_V7 === 'true'
 const readToken = () => { try { return localStorage.getItem('elevation_token') ?? '' } catch { return '' } }
 type PageState = { status: 'loading' } | { status: 'ready'; map: SkillMap; token: string } | { status: 'error'; reason: MapFailure }
 type Revoke = 'idle' | 'confirm' | 'saving' | 'done' | 'error' | 'expired' | 'unsure' | 'not_seen' | 'checking'
@@ -129,7 +131,7 @@ function SkillMapContent() {
   const message = revoke === 'done' ? t('skill_map.revoke_done') : revoke === 'error' ? t('skill_map.revoke_error') : revoke === 'expired' ? t('skill_map.expired')
     : revoke === 'checking' ? t('skill_map.revoke_checking') : revoke === 'unsure' ? t('skill_map.revoke_unsure') : revoke === 'not_seen' ? t('skill_map.revoke_not_seen') : nothingToRevoke ? t('skill_map.revoke_none') : ''
   // El marco (PersonFrame, ES-153) pone el encabezado, «Saltar al contenido», el <main> y el pie; aquí solo va el contenido de la pantalla.
-  return <div className="skill-map-scope cg-map" data-loading={state.status === 'loading' ? '' : undefined}>
+  return <div className={mapV7 ? 'skill-map-scope cg-map skill-map-v7' : 'skill-map-scope cg-map'} data-loading={state.status === 'loading' ? '' : undefined}>
     <div className="skill-map-main">
       <Link to="/app/dashboard" className="elv-link skill-map-back">{t('skill_map.back')}</Link>
       <div className="skill-map-title">

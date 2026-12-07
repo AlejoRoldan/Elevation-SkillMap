@@ -45,15 +45,31 @@ const fs = require('node:fs');
   const axe = async (page) => { await page.evaluate(axeSource); return page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] })).violations.map((v) => v.id + ':' + v.nodes.length)); };
   const overflow = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
-  for (const [width, lang, scheme] of [[390, 'es', 'light'], [390, 'en', 'dark'], [1360, 'es', 'dark'], [1360, 'en', 'light']]) {
+  const sizes = [[390, 'es', 'light'], [390, 'en', 'dark'], [1360, 'es', 'dark'], [1360, 'en', 'light']];
+  if (process.env.ES160_EXPECT_V7 === 'true') sizes.unshift([320, 'es', 'light']);
+  for (const [width, lang, scheme] of sizes) {
     const tag = `${width}px ${lang} ${scheme}`; const c = T[lang];
     const { context, page } = await open(width, lang, scheme);
     // Marco de persona + una sola entrada de contenido
     assert.equal(await page.locator('h1').count(), 1, `un h1 (${tag})`);
     assert.equal(await page.locator('main#main').count(), 1, `un main (${tag})`);
-    assert.ok(await page.locator('header.cg-header nav a[aria-current="page"]').count() >= 1, `el menú marca la ruta activa (${tag})`);
+    const menu = page.locator('header.cg-header .cg-menubtn');
+    const current = 'a[href="/app/skill-map"][aria-current="page"]';
+    if (await menu.isVisible()) {
+      await menu.press('Enter');
+      await page.locator(`.cg-drawer ${current}`).waitFor();
+      await page.keyboard.press('Escape');
+    } else {
+      await page.locator(`.cg-side ${current}`).waitFor();
+    }
     assert.match(await page.locator('footer').innerText(), new RegExp(c.foot, 'i'), `pie con el aviso (${tag})`);
     assert.equal(await page.locator('.cg-frame').getAttribute('data-theme'), null, `el marco sigue el tema del sistema (${tag})`);
+    if (process.env.ES160_EXPECT_V7 === 'true') {
+      assert.equal(await page.locator('.skill-map-v7').count(), 1, `estilo v7 aplicado (${tag})`);
+      assert.match(await page.locator('h1').evaluate(el => getComputedStyle(el).fontFamily), /Playfair Display/, `título v7 (${tag})`);
+      assert.equal(await page.locator('.skill-map-views [aria-pressed="true"]').evaluate(el => getComputedStyle(el).backgroundColor),
+        scheme === 'dark' ? 'rgb(174, 173, 255)' : 'rgb(58, 55, 150)', `vista activa índigo (${tag})`);
+    }
     // Relieve por defecto, con resumen y un botón por capacidad
     assert.equal(await page.getByRole('button', { name: c.relief, exact: true }).getAttribute('aria-pressed'), 'true', `Relieve por defecto (${tag})`);
     await page.getByRole('heading', { name: c.strong }).waitFor();
