@@ -13,11 +13,13 @@ import { usePersonalChat } from '../space/usePersonalChat'
 import { ChatContext, ChatInput, ChatStatus, TruncatedNotice } from '../space/ChatControls'
 import { ChatLimitsNotice } from '../space/ChatLimitsNotice'
 import '../space/space.css' // ES-153: antes lo traía el menú de Mi espacio
+import '../space/chatV7.css'
 import { useLanguage } from '../i18n/useLanguage'
 import { copy } from '../space/copy'
 import { useThreadScroll } from '../space/useThreadScroll'
 
 const BACKEND = import.meta.env.VITE_BACKEND_URL || ''
+const chatV7 = import.meta.env.VITE_ENABLE_LANDING_V7 === 'true'
 
 async function apiFetch(path: string, token: string, options?: RequestInit) {
   return fetch(`${BACKEND}${path}`, {
@@ -179,7 +181,7 @@ export function ChatPage() {
   }
 
   return (
-    <div className="chat-shell">
+    <div className={chatV7 ? 'chat-shell chat-v7' : 'chat-shell'}>
 
       {/* Mensajes */}
       {/* ES-123: la conversación ocupa el alto restante (scroll propio) entre la cabecera y la caja de mensaje, que va en el flujo y no fija con relleno de 300 px */}
@@ -190,7 +192,7 @@ export function ChatPage() {
         </div>
         <div ref={scrollRef} onScroll={thread.onScroll} onWheel={thread.onWheel} onTouchMove={thread.onTouchMove} onKeyDown={thread.onKeyDown} onPointerDown={thread.onPointerDown} className="chat-scroll" role="region" aria-label={copy[lang].conversation} tabIndex={0}>
         <div ref={transcriptRef} className="chat-transcript">
-          {!messages.length && chat.loaded && <p>{t('chat_welcome')}</p>}
+          {!messages.length && chat.loaded && <p className="chat-welcome">{t('chat_welcome')}</p>}
           {/* ES-199: cada burbuja se pinta una sola vez; teclear en el cuadro de mensaje ya no vuelve a pintar todo el historial. Solo la última (que lleva el aviso de respuesta cortada) se repinta. */}
           {messages.map((msg, i) => (
             <div key={i}>
@@ -218,7 +220,7 @@ export function ChatPage() {
         <div className="chat-jump-slot" aria-live="polite">{thread.away && messages.length > 0 && <button type="button" className="chat-jump" onClick={thread.jump}><span aria-hidden="true">↓</span> {copy[lang].jumpLatest}</button>}</div>
         </div>
         <div className="chat-input-bar">
-          <ChatInput chat={chat} enterSends={enterSends} />
+          <ChatInput chat={chat} enterSends={enterSends} placeholder={chatV7 ? copy[lang].composerPrompt : undefined} />
           <ChatLimitsNotice />
         </div>
       </div>

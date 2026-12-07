@@ -19,6 +19,20 @@ const mock = page => page.route('**/api/**', route => { const p = new URL(route.
     await mock(page)
     await page.goto(base + '/app/chat', { waitUntil: 'networkidle' }); await page.locator('.chat-limits').waitFor(); await page.waitForTimeout(800)
     const tag = `${scheme} ${lang} ${w}×${h}`
+    if (process.env.ES342_EXPECT_V7 === 'true') {
+      const chat = page.locator('.chat-shell.chat-v7')
+      await chat.waitFor()
+      assert.match(await chat.locator('h1').evaluate(el => getComputedStyle(el).fontFamily), /Playfair Display/)
+      const field = chat.locator('textarea.space-message')
+      assert.equal(await field.getAttribute('placeholder'), lang === 'es' ? 'Tu mensaje…' : 'Your message…')
+      await field.fill(lang === 'es' ? 'Quiero ordenar mis ideas' : 'I’d like to organize my thoughts')
+      const send = chat.locator('.chat-composer-row button')
+      assert.ok(await send.isEnabled(), `Enviar se habilita con texto (${tag})`)
+      const indigo = scheme === 'dark' ? 'rgb(174, 173, 255)' : 'rgb(58, 55, 150)'
+      assert.equal(await chat.locator('.chat-msg-body').first().evaluate(el => getComputedStyle(el).backgroundColor), indigo)
+      await page.waitForFunction(color => getComputedStyle(document.querySelector('.chat-composer-row button')).backgroundColor === color, indigo, { timeout: 2000 })
+      await field.clear()
+    }
     const m0 = await page.evaluate(() => ({ pct: document.querySelector('.chat-scroll').getBoundingClientRect().height / innerHeight }))
     await page.locator('.space-chatbar-head button').last().click(); await page.locator('.space-callout').waitFor(); await page.waitForTimeout(300)
     const m = await page.evaluate(() => {
