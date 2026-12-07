@@ -174,3 +174,5 @@ html.cg-scroll-lock { overflow: hidden; }
   .cg-frame--wide-side .cg-header > .cg-nav { display: none; }
 }
 @media (max-width: 900px) { .cg-body--wideside > .cg-side--groups { display: none; } }
+/* ES-448: foco puesto al cambiar de página pública; sin aro alrededor de todo el contenido (el siguiente Tab sí lo muestra) */
+.cg .cg-main[data-route-focus]:focus { outline: none; }

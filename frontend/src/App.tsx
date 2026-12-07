@@ -14,6 +14,7 @@ import { resolveInitialLang } from './i18n/resolveLang'
 const readSavedLang = () => { try { return localStorage.getItem('elv_lang') } catch { return null } }
 import { RegisteredRoutes } from './space/RegisteredRoutes'
 import { SpaceSession } from './space/SpaceSession'
+import { PublicScroll } from './shell/PublicScroll'
 // ES-129: cada pantalla fuera de la portada y el login se descarga al entrar en su ruta; así /login no arrastra admin, terapeuta, junta ni mapas.
 const ProfessionalApplicationPage = lazy(() => import('./professional/ProfessionalApplicationPage.tsx').then(m => ({ default: m.ProfessionalApplicationPage })))
 const LoginPage = lazy(() => import('./pages/LoginPage.tsx').then(m => ({ default: m.LoginPage }))) // ES-155: entrar usa el marco de Cartografía; ya no va en el arranque (se precarga en reposo desde la portada y al pasar el cursor por «Entrar»)
@@ -92,6 +93,7 @@ function RouteFallback() {
 export default function App() {
   const { pathname } = useLocation()
   return (
+    <><PublicScroll />{/* ES-448 */}
     <RegisteredRoutes><RouteErrorBoundary resetKey={pathname}><Suspense fallback={<RouteFallback />}><Routes>
 
       {/* Public */}
@@ -195,6 +197,6 @@ export default function App() {
       {/* Fallback */}
       <Route path="*" element={<Navigate to="/" replace />} />
 
-    </Routes></Suspense></RouteErrorBoundary></RegisteredRoutes>
+    </Routes></Suspense></RouteErrorBoundary></RegisteredRoutes></>
   )
 }
