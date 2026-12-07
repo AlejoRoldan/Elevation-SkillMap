@@ -19,9 +19,9 @@ class ProposalError extends Error {
 const invalidOutput = () => new ProposalError(502, 'invalid_model_output', 'La propuesta no es válida. Inténtalo de nuevo.', 'The proposal is not valid. Try again.');
 
 // Llama a Claude y devuelve el JSON de la respuesta. Un JSON roto es una salida inválida (502 reintentable), nunca un 500.
-async function askForJson({ userId, kind, prompt, maxTokens }) {
+async function askForJson({ userId, kind, prompt, maxTokens, runProvider }) {
   const message = await callClaude({
-    userId, kind, body: { model: anthropic.MODEL, max_tokens: maxTokens, messages: [{ role: 'user', content: prompt }] },
+    userId, kind, runProvider, body: { model: anthropic.MODEL, max_tokens: maxTokens, messages: [{ role: 'user', content: prompt }] },
   });
   try {
     return JSON.parse(textOf(message).replace(/```json|```/g, '').trim());

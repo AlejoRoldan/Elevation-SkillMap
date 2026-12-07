@@ -309,7 +309,7 @@ async function remove(userId, id) {
     if (!ev) throw notFound();
     const rows = await EvidenceVersion.findAll({ where: { EvidenceId: ev.id }, transaction });
     const emptied = encriptarV2('{}');
-    for (const row of rows) await row.update({ payload: emptied, origins: [] }, { transaction });
+    for (const row of rows) await row.update({ payload: emptied, origins: [], capabilityDecisions: null }, { transaction });
     await ev.update({ deletedAt: new Date() }, { transaction });
     await DerivedInvalidation.create({ UserId: userId, sourceType: 'evidence', sourceId: ev.id, reason: 'deleted' }, { transaction });
     return { deleted: true };

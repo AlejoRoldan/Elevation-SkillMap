@@ -11,6 +11,7 @@ const EvidenceVersion = sequelize.define('EvidenceVersion', {
   status: { type: DataTypes.STRING(12), allowNull: false }, // draft | confirmed | revoked
   authoring: { type: DataTypes.STRING(16), allowNull: false, defaultValue: 'person' }, // person | ai_proposed (este último lo fijará ES-28)
   payload: { type: DataTypes.TEXT, allowNull: false },
+  capabilityDecisions: { type: DataTypes.TEXT, allowNull: true }, // Decisiones aceptadas por la persona, cifradas v2.
   origins: { type: DataTypes.JSON, allowNull: false },
   hasChatOrigin: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
   consentVersion: { type: DataTypes.INTEGER, allowNull: true },

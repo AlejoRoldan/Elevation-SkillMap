@@ -391,6 +391,10 @@
     "denied": [],
     "session": true
   },
+  "GET /api/evidence/:id/capabilities": {
+    "denied": [],
+    "session": true
+  },
   "GET /api/exercises/": {
     "denied": [],
     "session": true
@@ -825,6 +829,10 @@
     "denied": [],
     "session": true
   },
+  "GET /api/user/professional-profile/": {
+    "denied": [],
+    "session": true
+  },
   "GET /api/user/resume-skills/": {
     "denied": [],
     "session": true
@@ -1125,6 +1133,14 @@
     "session": true
   },
   "POST /api/evidence/": {
+    "denied": [],
+    "session": true
+  },
+  "POST /api/evidence/:id/capabilities/accept": {
+    "denied": [],
+    "session": true
+  },
+  "POST /api/evidence/:id/capabilities/proposals": {
     "denied": [],
     "session": true
   },
@@ -1718,6 +1734,10 @@
     "session": true
   },
   "PUT /api/user/onboarding-complete": {
+    "denied": [],
+    "session": true
+  },
+  "PUT /api/user/professional-profile/": {
     "denied": [],
     "session": true
   }

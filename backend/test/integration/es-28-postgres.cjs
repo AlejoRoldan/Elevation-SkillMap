@@ -66,6 +66,42 @@ test('ES-28 PostgreSQL: propuestas con cifrado y presupuesto reales, confirmaci�
   await catalog.upsertSkill(draft.id, 'planificacion', def('planificacion'));
   await catalog.publish(draft.id, 1);
 
+  await t.test('PIL-03: migración aditiva, permiso concurrente y decisiones cifradas que se invalidan al retirar', async () => {
+    const migration = require('../../migrations/20261203010000-pil03-evidence-capabilities.cjs');
+    await sequelize.transaction(async transaction => {
+      await sequelize.query('CREATE TEMP TABLE "EvidenceVersions" (id INTEGER) ON COMMIT DROP', { transaction });
+      const connection = { query: sql => sequelize.query(sql, { transaction }) };
+      await migration.up(connection);
+      await migration.up(connection);
+      const [rows] = await sequelize.query('SELECT "capabilityDecisions" FROM pg_temp."EvidenceVersions"', { transaction });
+      assert.deepEqual(rows, []);
+    });
+
+    const capabilities = require('../../utils/evidenceCapabilities');
+    const userId = 35;
+    const { id } = await evidence.create(userId, evBody({ actions: [{ text: 'Organicé la entrega de cajas' }] }));
+    await consent.setConsent(userId, 'evidence_ai', 'granted');
+    provider.out = [{ skillKey: 'planificacion', quote: 'Organicé la entrega de cajas', rationale: 'Preparó una entrega.' }];
+    const { proposals: [{ label, ...candidate }] } = await capabilities.propose(userId, id, { version: 1 });
+    assert.equal(label, 'planificacion');
+    const decision = { version: 1, ...candidate };
+    const results = await Promise.all(Array.from({ length: 6 }, () => capabilities.accept(userId, id, decision)));
+    assert.ok(results.every(result => result.accepted.length === 1));
+    const stored = await Version.findOne({ where: { EvidenceId: id } });
+    assert.match(stored.capabilityDecisions, /^v2:/);
+    assert.doesNotMatch(stored.capabilityDecisions, /Organicé|entrega/);
+    const concurrent = await Promise.allSettled([
+      capabilities.accept(userId, id, decision),
+      consent.setConsent(userId, 'evidence_ai', 'revoked'),
+    ]);
+    assert.equal(concurrent[1].status, 'fulfilled');
+    if (concurrent[0].status === 'rejected') assert.equal(concurrent[0].reason.code, 'consent_required');
+    assert.deepEqual(await capabilities.list(userId, id), { version: 1, consent: false, accepted: [] });
+    assert.equal((await Version.findOne({ where: { EvidenceId: id } })).capabilityDecisions, null);
+    await consent.setConsent(userId, 'evidence_ai', 'granted');
+    await assert.rejects(capabilities.accept(userId, id, decision), error => error.code === 'evidence_capabilities_stale');
+  });
+
   await t.test('propuesta A: lee el turno cifrado de verdad, registra uso y presupuesto reales y no guarda evidencia', async () => {
     await consent.setConsent(1, 'professional_bridge', 'granted');
     await consent.setConsent(1, 'insights_chat', 'granted'); // ES-233: citar la fuente exige su permiso de análisis

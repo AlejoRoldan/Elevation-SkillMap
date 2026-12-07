@@ -19,7 +19,7 @@ for (const name of ['RouteConstraintsVersion', 'RouteChoice', 'RouteReviewReques
   replaceModule(name + '.js', models[name]);
 }
 for (const name of [
-  'User', 'ParticipantContext', 'ParticipantResume', 'message', 'MoodLog', 'SessionRating', 'ClinicalNote',
+  'User', 'ParticipantContext', 'ProfessionalProfile', 'ParticipantResume', 'message', 'MoodLog', 'SessionRating', 'ClinicalNote',
   'WellnessRecommendation', 'Exercise', 'ExerciseAudit', 'AdminAuditEntry', 'TherapistPersonOrdinal', 'TherapistOrdinalCounter', 'LegalRelease', 'LegalDocumentVersion', 'TherapistProfile', 'MatchingRequest', 'MatchingOption',
   'TherapySession', 'SessionNote', 'EthicManifest', 'PricingPlan',
   'PlanRequest', 'TherapistValidation', 'ProfessionalApplication', 'ProfessionalApplicationFile', 'LandingContent', 'RevokedToken', 'AuthRevocation', 'PasswordReset', 'Consent', 'ConsentEvent', 'ChatTurn', 'DiaryEntry', 'DerivedInvalidation', 'AiBudgetCounter', 'AiUsage', 'ExportRequest', 'DeletionRequest', 'CareerContextVersion', 'BridgeTransfer', 'Evidence', 'EvidenceVersion', 'SkillCatalog', 'SkillDefinition', 'SkillAssessment', 'RouteCatalog', 'RouteCatalogItem', 'AiJob', 'SkillCandidate', 'ContactEntry', 'ContactEntryAudit', 'PromptRule', 'Invitation', 'ReviewShare', 'ReviewerInvite', 'ProfessionalReview', 'PilotFeedback', 'ReviewObjection', 'ReviewResponse',

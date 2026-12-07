@@ -96,7 +96,7 @@ function sanitizeBody(body) {
 }
 
 // body: { model, max_tokens, system?, messages }. Lanza AiBudgetNotConfiguredError, AiBudgetExhaustedError o AiProviderError.
-async function callClaude({ userId, kind, requestId = null, body: rawBody, now = new Date() }) {
+async function callClaude({ userId, kind, requestId = null, body: rawBody, now = new Date(), runProvider }) {
   const body = sanitizeBody(rawBody);
   const config = readConfig();
   const estimate = estimateTokens(body);
@@ -111,14 +111,20 @@ async function callClaude({ userId, kind, requestId = null, body: rawBody, now =
   });
 
   let message;
+  let providerStarted = false;
   try {
     // Tiempo de espera y reintentos acotados por llamada (límites duros en readConfig).
-    message = await anthropic.messages.create(body, { timeout: config.timeoutMs, maxRetries: config.maxRetries });
+    const send = () => {
+      providerStarted = true;
+      return anthropic.messages.create(body, { timeout: config.timeoutMs, maxRetries: config.maxRetries });
+    };
+    message = await (runProvider ? runProvider(send) : send());
   } catch (error) {
     const errorCode = classifyError(error);
     await safe(() => release(reservation));
-    if (usage) await safe(() => usage.update({ status: 'failed', errorCode, latencyMs: Date.now() - startedAt }));
-    throw new AiProviderError(errorCode);
+    if (usage) await safe(() => usage.update({ status: 'failed', errorCode: providerStarted ? errorCode : 'authorization_changed', latencyMs: Date.now() - startedAt }));
+    if (providerStarted) throw new AiProviderError(errorCode);
+    throw error;
   }
 
   const inputTokens = Number(message?.usage?.input_tokens);
