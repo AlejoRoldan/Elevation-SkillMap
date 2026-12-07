@@ -3,14 +3,17 @@ import { useId, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useLanguage } from '../i18n/useLanguage'
 import { PublicFrame } from '../shell/frames'
+import '../components/portada-v7/landing-v7.css'
 import './accessCartografia.css'
+
+const accessV7 = import.meta.env.VITE_ENABLE_LANDING_V7 === 'true'
 
 /** Marco público de Cartografía (marca, idioma, pie) + una tarjeta centrada con el título. Lo usan entrar, crear cuenta y recuperar acceso. */
 export function AccessCard({ title, intro, children }: { title: string; intro?: string; children: ReactNode }) {
   const titleId = useId()
   return (
-    <PublicFrame migrated>
-      <div className="ac-wrap">
+    <PublicFrame migrated mobileMenu={accessV7}>
+      <div className={accessV7 ? 'ac-wrap ac-v7' : 'ac-wrap'}>
         <section className="ac-card" aria-labelledby={titleId}>
           <header className="ac-heading">
             <h1 id={titleId}>{title}</h1>

@@ -60,3 +60,26 @@
 .ac-hold--register { min-height: 48rem; }
 /* ES-409: ayuda de la declaración de edad, alineada con el texto de la casilla (ancho de la casilla + separación). */
 .ac-check__help { padding-inline-start: 2.2rem; overflow-wrap: anywhere; }
+
+/* ES-433: el acceso usa la misma paleta y tipografías que la portada v7. */
+.ac-v7 .ac-card {
+  max-width: 35rem;
+  padding: clamp(1.25rem, 4vw, 2.35rem);
+  border-color: var(--v7-line);
+  border-radius: 1.45rem;
+  box-shadow: var(--v7-shadow);
+}
+.ac-v7 .ac-heading h1 {
+  font: 400 clamp(2.35rem, 6vw, 3.25rem)/1.08 var(--v7-font-display);
+  letter-spacing: -.035em;
+  text-transform: none;
+  text-wrap: balance;
+}
+.ac-v7 :is(.ac-field:not(.ac-check) label, .ac-toggle, .ac-submit, .ac-ghost) {
+  font: 650 .95rem/1.25 var(--v7-font-body);
+  letter-spacing: normal;
+  text-transform: none;
+}
+.ac-v7 .ac-input { border-radius: .65rem; }
+.ac-v7 :is(.ac-submit, .ac-ghost) { border-radius: 999px; }
+.ac-v7 .ac-submit { background: var(--v7-ind); color: var(--v7-on-ind); }
