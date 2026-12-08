@@ -9,9 +9,11 @@ import type { DataErrorKey, ExportPreview } from './dataRights'
 import { useSpaceToken } from './hooks'
 import { Button, Dialog, TextField } from '../cartografia'
 import { Notice, PersonScreen } from './PersonScreen'
+import './dataV7.css'
 // ES-135 / ES-174 — «Mis datos»: descargar los datos personales (ES-23) y pedir la eliminación de la cuenta con un diálogo y una palabra de confirmación.
 const MAX_TIMER = 2 ** 31 - 1
 const BACKEND = import.meta.env.VITE_BACKEND_URL ?? (import.meta.env.DEV ? 'http://localhost:8080' : '')
+const dataV7 = import.meta.env.VITE_ENABLE_LANDING_V7 === 'true'
 export function DataPage() {
   const { pathname } = useLocation(); const { lang } = useLanguage(); const c = dataCopy[lang]; const token = useSpaceToken()
   const [preview, setPreview] = useState<ExportPreview | null>(null)
@@ -22,7 +24,9 @@ export function DataPage() {
   const [open, setOpen] = useState(false); const [word, setWord] = useState(''); const [done, setDone] = useState(false)
   const [off, setOff] = useState(false)
   const alive = useRef(true)
+  const doneHeading = useRef<HTMLHeadingElement>(null)
   useEffect(() => { alive.current = true; return () => { alive.current = false; endFarewell() } }, [])
+  useEffect(() => { if (dataV7 && done) doneHeading.current?.focus() }, [done])
   // Estado «caducado»: al vencer la vista previa se retira el botón de descarga y se ofrece prepararla de nuevo.
   useEffect(() => {
     if (!preview) return
@@ -73,25 +77,38 @@ export function DataPage() {
   }
   const closeDialog = () => { if (busy === 'delete') return; setOpen(false); setWord(''); setStatus(null); setFailed(null) }
   const time = (iso: string) => new Date(iso).toLocaleTimeString(lang === 'en' ? 'en' : 'es', { hour: '2-digit', minute: '2-digit' })
-  if (done) return <PersonScreen title={c.title}><Notice text={c.deleteDone} /><div className="pg-actions"><Link className="cg-btn" to="/">{c.backHome}</Link></div></PersonScreen>
+  if (done) return <PersonScreen title={c.title} className={dataV7 ? 'data-v7' : undefined} titleRef={dataV7 ? doneHeading : undefined}>
+    {dataV7 ? <section className="cg-card pg-card" aria-labelledby="data-received"><h2 id="data-received">{c.requestReceived}</h2>
+      <p role="status">{c.deleteDone}</p><div className="pg-actions"><Link className="cg-btn" to="/">{c.backHome}</Link></div></section>
+      : <><Notice text={c.deleteDone} /><div className="pg-actions"><Link className="cg-btn" to="/">{c.backHome}</Link></div></>}
+  </PersonScreen>
   const message = status ? (status.k === 'downloaded' ? c.downloaded : c[status.k]) : ''
   const isError = !!status && status.k !== 'downloaded'
-  const list = preview ? describeSections(preview.sections, lang).join(' · ') : '' // ES-401: etiquetas legibles; las claves desconocidas, como «Otros datos»
+  const sections = preview ? describeSections(preview.sections, lang) : [] // ES-401: las claves desconocidas se agrupan como «Otros datos».
   const statusNode = (id?: string) => <Notice id={id} error={isError} text={message}>
     {status?.k === 'session' && <> <Link className="cg-linkbtn" to="/login">{c.login}</Link></>}
   </Notice>
-  return <PersonScreen title={c.title} lead={c.intro}>
+  return <PersonScreen title={c.title} lead={c.intro} wide={dataV7} className={dataV7 ? 'data-v7' : undefined}>
     {!open && statusNode()}
-    <section className="cg-card pg-card" aria-labelledby="data-export"><h2 id="data-export">{c.exportTitle}</h2><p>{c.exportBody}</p>
-      {expired && !preview && <p className="cg-hint" role="status">{c.expiredNote}</p>}
-      {!preview && <div className="pg-actions"><Button disabled={!!busy || !token || off} onClick={() => void prepare()}>
-        {busy === 'prepare' ? c.preparing : failed === 'prepare' ? c.retry : expired ? c.prepareAgain : c.prepare}</Button></div>}
-      {preview && <><p>{list ? c.sections.replace('{list}', list) : c.noSections}</p><p className="cg-hint">{c.validUntil.replace('{time}', time(preview.expiresAt))}</p>
-        <div className="pg-actions"><Button disabled={!!busy} onClick={() => void download()}>{busy === 'download' ? c.downloading : failed === 'download' ? c.retry : c.download}</Button></div></>}
-    </section>
-    <section className="cg-card pg-card" aria-labelledby="data-delete"><h2 id="data-delete">{c.deleteTitle}</h2><p>{c.deleteBody}</p>
-      <div className="pg-actions"><Button variant="danger" disabled={!!busy || !token || off} onClick={() => setOpen(true)}>{c.deleteStart}</Button></div>
-    </section>
+    <div className="data-actions">
+      <section className="cg-card pg-card" aria-labelledby="data-export"><h2 id="data-export">{c.exportTitle}</h2><p>{c.exportBody}</p>
+        {expired && !preview && <p className="cg-hint" role="status">{c.expiredNote}</p>}
+        {!preview && <div className="pg-actions"><Button disabled={!!busy || !token || off} onClick={() => void prepare()}>
+          {busy === 'prepare' ? c.preparing : failed === 'prepare' ? c.retry : expired ? c.prepareAgain : c.prepare}</Button></div>}
+        {preview && <>
+          <div className="data-preview">
+            {sections.length === 0 ? <p>{c.noSections}</p> : dataV7
+              ? <><p id="data-sections"><strong>{c.sectionsTitle}</strong></p><ul aria-labelledby="data-sections">{sections.map((label, index) => <li key={index}>{label}</li>)}</ul></>
+              : <p>{c.sections.replace('{list}', sections.join(' · '))}</p>}
+            <p className="cg-hint">{c.validUntil.replace('{time}', time(preview.expiresAt))}</p>
+          </div>
+          <div className="pg-actions"><Button disabled={!!busy || off} onClick={() => void download()}>{busy === 'download' ? c.downloading : failed === 'download' ? c.retry : c.download}</Button></div>
+        </>}
+      </section>
+      <section className="cg-card pg-card" aria-labelledby="data-delete"><h2 id="data-delete">{c.deleteTitle}</h2><p>{c.deleteBody}</p>
+        <div className="pg-actions"><Button variant="danger" disabled={!!busy || !token || off} onClick={() => setOpen(true)}>{c.deleteStart}</Button></div>
+      </section>
+    </div>
     <Dialog open={open} onClose={closeDialog} title={c.dialogTitle}
       actions={<>
         <Button variant="ghost" disabled={busy === 'delete'} onClick={closeDialog}>{c.deleteCancel}</Button>
