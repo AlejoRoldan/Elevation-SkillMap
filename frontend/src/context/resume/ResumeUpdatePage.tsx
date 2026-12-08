@@ -7,6 +7,7 @@ import '../participantContext.css'
 import '../onboardingCartografia.css'
 import './resume.css'
 import './resumeUpdate.css'
+import './resumeV7.css'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useLanguage } from '../../i18n/useLanguage'
@@ -22,6 +23,7 @@ import { ResumeStarter } from './ResumeStarter'
 const HISTORY_PATH = '/app/context/resumes'
 const SKILLS_PATH = '/app/evidence/resume-skills'
 const DOT = ' · '
+const resumeV7 = import.meta.env.VITE_ENABLE_LANDING_V7 === 'true'
 type Phase = 'loading' | 'loadError' | 'expired' | 'upload' | 'limit' | 'changes' | 'saving' | 'saved'
 type Found = { resume: ResumeMeta; suggested: DeclaredSkill[] }
 
@@ -92,7 +94,8 @@ export function ResumeUpdatePage() {
   const overflowText = (n: number) => (n === 1 ? t('resume_overflow_one') : fill(t('resume_overflow'), { n }))
   const count = (key: string, n: number) => `${t(key)}${DOT}${n}`
   return (
-    <PersonScreen title={title} lead={changesScreen ? undefined : t('resume_update_help')} titleRef={heading}>
+    <PersonScreen title={title} lead={changesScreen ? undefined : t('resume_update_help')} titleRef={heading}
+      wide={resumeV7} className={resumeV7 ? 'resume-v7' : undefined}>
       <div className="cv-update">
         <Notice error text={notice ? t(notice) : ''}>{conflict && <Button variant="ghost" onClick={() => void reread()}>{t('context_reload')}</Button>}</Notice>
 
@@ -116,23 +119,25 @@ export function ResumeUpdatePage() {
             <div className="pg-actions"><Link className="cg-btn" to={HISTORY_PATH}>{t('resume_manage')}</Link></div></Card>}
           {phase !== 'saved' && !diff.unchanged && <>
             {diff.overflow > 0 && <p className="cg-hint" role="status">{overflowText(diff.overflow)}</p>}
-            {diff.added.length > 0 && <Card as="section" className="pg-card cv-group"><h2 id="cv-new">{count('resume_new_skills', diff.added.length)}</h2>
-              <div role="group" aria-labelledby="cv-new">{diff.added.map(skill => <CheckField key={skill.name} disabled={busy} checked={choices.add.some(name => skillKey(name) === skillKey(skill.name))}
-                onChange={event => setChoices(previous => ({ ...previous, add: toggle(previous.add, skill.name, event.target.checked) }))}
-                label={<span className="cv-name"><strong>{skill.name}</strong><span className="cv-sk">{t('evidence.rs_declared_short')}</span></span>} />)}</div></Card>}
-            {links.length > 0 && <Card as="section" className="pg-card cv-group"><h2 id="cv-still">{count('resume_still_skills', links.length)}</h2>
-              {links.map(item => <div className="cv-row" key={item.current.name}>
-                <div className="cv-row__top"><strong>{item.current.name}</strong><span className="cg-hint">{fill(t('resume_version'), { n: item.current.resumeVersion ?? 0 })}</span></div>
-                <CheckField disabled={busy} checked={choices.link.some(name => skillKey(name) === skillKey(item.current.name))}
-                  onChange={event => setChoices(previous => ({ ...previous, link: toggle(previous.link, item.current.name, event.target.checked) }))}
-                  label={fill(t('resume_link_version'), { n: version })} /></div>)}</Card>}
-            {diff.gone.length > 0 && <Card as="section" className="pg-card cv-group"><h2 id="cv-gone">{count('resume_gone_skills', diff.gone.length)}</h2>
-              {diff.gone.map((skill, index) => { const quit = choices.remove.some(name => skillKey(name) === skillKey(skill.name)); return <div className="cv-row" key={skill.name}>
-                <div className="cv-row__top"><strong>{skill.name}</strong>
-                  <div className="cv-seg" role="radiogroup" aria-label={skill.name}>
-                    <label><input type="radio" name={`gone-${index}`} disabled={busy} checked={!quit} onChange={() => setChoices(previous => ({ ...previous, remove: toggle(previous.remove, skill.name, false) }))} /><span>{t('resume_keep')}</span></label>
-                    <label><input type="radio" name={`gone-${index}`} disabled={busy} checked={quit} onChange={() => setChoices(previous => ({ ...previous, remove: toggle(previous.remove, skill.name, true) }))} /><span>{t('resume_quit')}</span></label>
-                  </div></div></div> })}</Card>}
+            <div className="cv-review">
+              {diff.added.length > 0 && <Card as="section" className="pg-card cv-group"><h2 id="cv-new">{count('resume_new_skills', diff.added.length)}</h2>
+                <div role="group" aria-labelledby="cv-new">{diff.added.map(skill => <CheckField key={skill.name} disabled={busy} checked={choices.add.some(name => skillKey(name) === skillKey(skill.name))}
+                  onChange={event => setChoices(previous => ({ ...previous, add: toggle(previous.add, skill.name, event.target.checked) }))}
+                  label={<span className="cv-name"><strong>{skill.name}</strong><span className="cv-sk">{t('evidence.rs_declared_short')}</span></span>} />)}</div></Card>}
+              {links.length > 0 && <Card as="section" className="pg-card cv-group"><h2 id="cv-still">{count('resume_still_skills', links.length)}</h2>
+                {links.map(item => <div className="cv-row" key={item.current.name}>
+                  <div className="cv-row__top"><strong>{item.current.name}</strong><span className="cg-hint">{fill(t('resume_version'), { n: item.current.resumeVersion ?? 0 })}</span></div>
+                  <CheckField disabled={busy} checked={choices.link.some(name => skillKey(name) === skillKey(item.current.name))}
+                    onChange={event => setChoices(previous => ({ ...previous, link: toggle(previous.link, item.current.name, event.target.checked) }))}
+                    label={fill(t('resume_link_version'), { n: version })} /></div>)}</Card>}
+              {diff.gone.length > 0 && <Card as="section" className="pg-card cv-group"><h2 id="cv-gone">{count('resume_gone_skills', diff.gone.length)}</h2>
+                {diff.gone.map((skill, index) => { const quit = choices.remove.some(name => skillKey(name) === skillKey(skill.name)); return <div className="cv-row" key={skill.name}>
+                  <div className="cv-row__top"><strong>{skill.name}</strong>
+                    <div className="cv-seg" role="radiogroup" aria-label={skill.name}>
+                      <label><input type="radio" name={`gone-${index}`} disabled={busy} checked={!quit} onChange={() => setChoices(previous => ({ ...previous, remove: toggle(previous.remove, skill.name, false) }))} /><span>{t('resume_keep')}</span></label>
+                      <label><input type="radio" name={`gone-${index}`} disabled={busy} checked={quit} onChange={() => setChoices(previous => ({ ...previous, remove: toggle(previous.remove, skill.name, true) }))} /><span>{t('resume_quit')}</span></label>
+                    </div></div></div> })}</Card>}
+            </div>
             <div className="pg-sticky">
               <p role="status" aria-live="polite">{busy ? t('context_saving') : t('resume_confirmed_same')}</p>
               <div className="pg-actions cv-sticky-actions">

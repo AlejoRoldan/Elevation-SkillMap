@@ -1,6 +1,7 @@
 /* ES-110 (PR 2): «Actualizar mi hoja de vida». Solo tokens de Cartografía; piezas nuevas mínimas (maqueta aprobada: .cv-prim, .cv-row, .cv-seg, .cv-sk). */
 .cv-prim { display: grid; gap: 0.4rem; justify-items: start; margin: 0 0 1rem; }
 .cv-prim p { margin: 0; }
+.cv-history, .cv-review { display: contents; }
 .cv-row { display: grid; gap: 0.4rem; border-top: 1px solid var(--cg-line); padding: 0.8rem 0; }
 .cv-row:first-of-type { border-top: 2px solid var(--cg-ink); }
 .cv-row__top { display: flex; justify-content: space-between; gap: 0.6rem 1rem; flex-wrap: wrap; align-items: center; }
