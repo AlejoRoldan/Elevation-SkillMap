@@ -13,7 +13,7 @@ export function JournalRecentList({ entries, lang, selected }: { entries: Entry[
   </article>)}</>
 }
 
-export function JournalRecent({ token, lang, selected, onSessionExpired }: { token: string; lang: 'es' | 'en'; selected: number | null; onSessionExpired: () => void }) {
+export function JournalRecent({ token, lang, selected, showNewEntry = true, onSessionExpired }: { token: string; lang: 'es' | 'en'; selected: number | null; showNewEntry?: boolean; onSessionExpired: () => void }) {
   const [state, setState] = useState<{ entries: Entry[]; loading: boolean; failed: boolean }>({ entries: [], loading: true, failed: false })
   const [attempt, setAttempt] = useState(0)
   const expire = useEffectEvent(onSessionExpired)
@@ -28,7 +28,7 @@ export function JournalRecent({ token, lang, selected, onSessionExpired }: { tok
     return () => { alive = false }
   }, [token, attempt])
   const c = copy[lang]
-  return <aside className="pg-recent" aria-labelledby="journal-recent-title"><h2 id="journal-recent-title">{journalCopy[lang].listTitle}</h2><Link className="cg-btn" to="/app/diary/new">{c.new}</Link>
+  return <aside className="pg-recent" aria-labelledby="journal-recent-title"><h2 id="journal-recent-title">{journalCopy[lang].listTitle}</h2>{showNewEntry && <Link className="cg-btn" to="/app/diary/new">{c.new}</Link>}
     {state.loading ? <p role="status">{c.loading}</p> : state.failed ? <><p role="status">{c.loadError}</p><button type="button" className="cg-btn cg-btn--ghost" onClick={() => { setState({ entries: [], loading: true, failed: false }); setAttempt(value => value + 1) }}>{c.retry}</button></> : <JournalRecentList entries={state.entries} lang={lang} selected={selected} />}
   </aside>
 }
