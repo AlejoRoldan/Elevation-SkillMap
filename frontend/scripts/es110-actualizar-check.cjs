@@ -89,7 +89,9 @@ async function flows(browser) {
     check('«Subir una nueva versión» ya no está en la lista', await page.getByText(es.old).count() === 0)
     await link.click(); await page.getByRole('heading', { level: 1, name: es.update }).waitFor(); check('el botón lleva a /app/context/resumes/update', new URL(page.url()).pathname === '/app/context/resumes/update')
     check('el foco queda en el h1 al cambiar de pantalla', await page.evaluate(() => document.activeElement === document.querySelector('h1')))
-    check('modo «update»: sin «Opcional · ahorra tiempo», sin intro de empezar de cero y sin «Prefiero llenarlo a mano»', await page.getByText('Opcional').count() === 0 && await page.getByText('Prefiero llenarlo a mano').count() === 0 && await page.getByText('Adjúntala y te proponemos').count() === 0)
+    const starter = page.locator('.cv-update .rs-card')
+    await starter.waitFor()
+    check('modo «update»: sin «Opcional · ahorra tiempo», sin intro de empezar de cero y sin «Prefiero llenarlo a mano»', await starter.getByText('Opcional · ahorra tiempo', { exact: true }).count() === 0 && await starter.getByText('Prefiero llenarlo a mano', { exact: true }).count() === 0 && await starter.getByText('Adjúntala y te proponemos').count() === 0)
     check('sin errores de JS', errors.length === 0, errors.join('|')); await ctx.close()
   }
   { // 2. Tres tarjetas, defaults, elegir y guardar

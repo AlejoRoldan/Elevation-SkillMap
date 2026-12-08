@@ -13,7 +13,7 @@ test('ES-123 diseño: la conversación tiene scroll propio y la caja de mensaje 
   const page = read('../src/pages/ChatPage.tsx'); const css = read('../src/space/space.css')
   assert.doesNotMatch(page, /paddingBottom: 300/); assert.doesNotMatch(page, /position: 'fixed', bottom: 0/)
   assert.match(page, /className="chat-scroll" role="region" aria-label=\{copy\[lang\]\.conversation\} tabIndex=\{0\}/)
-  assert.match(page, /<div className="chat-input-bar">\s*<ChatInput chat=\{chat\} enterSends=\{enterSends\} \/>/)
+  assert.match(page, /<div className="chat-input-bar">\s*<ChatInput chat=\{chat\} enterSends=\{enterSends\}[^>]*\/>/)
   // ES-333 (PR 2): el contenedor del chat mide el alto de la ventana en columna (100dvh, sin constantes), el hilo es el único que se desplaza y la caja no se encoge ni se fija.
   assert.match(css, /\.chat-shell \{ height: 100dvh;/); assert.match(css, /\.cg-main \.chat-scroll \{ flex: 1 1 0; min-height: 0; overflow-y: auto;/)
   assert.match(css, /\.chat-input-bar \{[^}]*max-height: 70dvh/); assert.match(css, /\.chat-top, \.chat-input-bar \{ flex: none; max-height: none; overflow: visible; \}/)

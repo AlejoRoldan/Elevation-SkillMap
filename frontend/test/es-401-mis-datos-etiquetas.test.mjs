@@ -34,6 +34,8 @@ test('ES-401: las claves desconocidas nunca salen crudas: una sola «Otros datos
 
 test('ES-401: la pantalla usa describeSections (no la clave) y los metadatos siguen ocultos', () => {
   const page = fs.readFileSync(new URL('../src/space/DataPage.tsx', import.meta.url), 'utf8')
-  assert.match(page, /describeSections\(preview\.sections, lang\)\.join\(' · '\)/); assert.doesNotMatch(page, /labels\[s\.name\] \?\? s\.name/)
+  assert.match(page, /describeSections\(preview\.sections, lang\)/)
+  assert.match(page, /<ul aria-labelledby="data-sections">\{sections\.map\(/)
+  assert.doesNotMatch(page, /labels\[s\.name\] \?\? s\.name/)
   assert.deepEqual(hiddenSections, ['schemaVersion', 'type', 'locale'])
 })

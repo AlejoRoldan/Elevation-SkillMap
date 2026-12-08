@@ -1,0 +1,68 @@
+/* ES-435: la piel v7 conserva la estructura y las alturas del chat móvil de ES-333. */
+.chat-shell.chat-v7 {
+  --cg-ground: light-dark(#f5f6fc, #090c26);
+  --cg-panel: light-dark(#fff, #121638);
+  --cg-ink: light-dark(#14173d, #eef0ff);
+  --cg-muted: light-dark(#4b507a, #b6bbe3);
+  --cg-line: light-dark(#d9dcf0, #3f4672);
+  --cg-mark: light-dark(#3a3796, #aeadff);
+  --cg-contour: var(--cg-mark);
+  --chat-v7-on-action: light-dark(#fff, #090c26);
+  --chat-v7-tint: color-mix(in srgb, var(--cg-mark) 8%, var(--cg-panel));
+  --cg-font-sans: 'Inter', system-ui, sans-serif;
+  --cg-font-cond: var(--cg-font-sans);
+}
+
+.chat-v7 .space-chatbar-head {
+  background: var(--chat-v7-tint);
+  border-radius: .85rem;
+}
+
+.chat-shell.chat-v7 .space-chatbar-head h1 {
+  font: 400 clamp(1.05rem, 2.5vw, 1.5rem)/1.1 var(--elv-font-display);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.chat-v7 :is(.chat-msg--bot, .chat-msg-body, .chat-welcome, .space-callout, .elv-textarea) {
+  border-radius: .85rem;
+}
+
+.chat-v7 .chat-welcome {
+  padding: .85rem 1rem;
+  background: var(--cg-panel);
+  border: 1px solid var(--cg-line);
+}
+
+.chat-v7 .chat-msg-body {
+  background: var(--cg-mark);
+  color: var(--chat-v7-on-action);
+}
+
+.chat-v7 :is(.chat-menu-btn, .chat-pause, .chat-composer .elv-btn, .chat-jump) {
+  border-radius: 999px;
+}
+
+.chat-v7 :is(.chat-menu-btn__w, .chat-pause) {
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.chat-shell.chat-v7 .chat-pause {
+  font-size: .875rem;
+}
+
+.chat-v7 .elv-textarea::placeholder {
+  color: var(--cg-muted);
+  opacity: 1;
+}
+
+.chat-v7 .chat-composer .elv-btn-primary:enabled {
+  border-color: var(--cg-mark);
+  background: var(--cg-mark);
+  color: var(--chat-v7-on-action);
+}
+
+.chat-v7 .chat-composer .elv-btn-primary:enabled:hover {
+  background: color-mix(in srgb, var(--cg-mark) 88%, var(--cg-panel));
+}

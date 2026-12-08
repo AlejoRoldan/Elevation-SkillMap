@@ -51,7 +51,7 @@ export function ChatStatus({ chat }: { chat: PersonalChat }) {
   </div>
 }
 // ES-333 (PR 2): el diario es una hoja inferior (Dialog) y no un panel que empuja el hilo; «Enter envía…» vive en el menú (el estado lo guarda quien monta el chat).
-export function ChatInput({ chat, enterSends }: { chat: PersonalChat; enterSends: boolean }) {
+export function ChatInput({ chat, enterSends, placeholder }: { chat: PersonalChat; enterSends: boolean; placeholder?: string }) {
   const { c } = chat; const { lang } = useLanguage(); const blocked = useChatBlocked(); const off = blocked.paused || blocked.exhausted
   const toggle = useRef<HTMLButtonElement>(null); const field = useRef<HTMLTextAreaElement>(null); const hadFocus = useRef(false)
   // E314-3: mientras se envía la caja se deshabilita y el foco caería al <body>; al terminar el envío vuelve a la caja si la persona estaba en ella (o en «Enviar»), salvo que el aviso de límite (ES-134) reclame el foco.
@@ -76,7 +76,7 @@ export function ChatInput({ chat, enterSends }: { chat: PersonalChat; enterSends
     </Dialog>
     <p role="status" aria-live="polite" className="space-note chat-counter">{chat.input.length >= COUNTER_FROM ? (chat.input.length >= MAX_MESSAGE ? c.counterMax : c.counter.replace('{n}', chat.input.length.toLocaleString(lang === 'es' ? 'es-CO' : 'en-US'))) : ''}</p>
     <div className="chat-composer-row">
-      <label><span className="sr-only">{c.composer}</span><textarea ref={field} className="elv-textarea space-message" value={chat.input} maxLength={MAX_MESSAGE} disabled={chat.busy || !!chat.intent || !chat.loaded || off} onChange={event => chat.setInput(event.target.value)} rows={1}
+      <label><span className="sr-only">{c.composer}</span><textarea ref={field} className="elv-textarea space-message" value={chat.input} placeholder={placeholder} maxLength={MAX_MESSAGE} disabled={chat.busy || !!chat.intent || !chat.loaded || off} onChange={event => chat.setInput(event.target.value)} rows={1}
         onKeyDown={event => { if (enterShouldSend({ key: event.key, shiftKey: event.shiftKey, ctrlKey: event.ctrlKey, altKey: event.altKey, metaKey: event.metaKey, isComposing: event.nativeEvent.isComposing, keyCode: event.nativeEvent.keyCode }, enterSends)) { event.preventDefault(); if (canSend) { hadFocus.current = true; void chat.send() } } }} /></label>
       <button className="elv-btn elv-btn-primary" disabled={chat.busy || !!chat.intent || !chat.loaded || off || !chat.input.trim()}>{chat.busy ? c.sending : c.send}</button>
     </div>

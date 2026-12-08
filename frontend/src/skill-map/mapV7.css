@@ -1,0 +1,75 @@
+/* ES-435: paleta de la portada v7, limitada al mapa. El marco de persona sigue
+   determinando el modo claro u oscuro mediante color-scheme. */
+.cg-map.skill-map-v7 {
+  --cg-ground: light-dark(#f5f6fc, #090c26);
+  --cg-panel: light-dark(#fff, #121638);
+  --cg-ink: light-dark(#14173d, #eef0ff);
+  --cg-muted: light-dark(#4b507a, #b6bbe3);
+  --cg-line: light-dark(#d9dcf0, #3f4672);
+  --cg-mark: light-dark(#3a3796, #aeadff);
+  --elv-action-text: light-dark(#fff, #090c26);
+  --cg-font-sans: 'Inter', system-ui, sans-serif;
+  --cg-font-cond: var(--cg-font-sans);
+  --elv-r-md: .7rem;
+  --elv-r-lg: 1.05rem;
+  --map-v7-display: 'Playfair Display', Georgia, serif;
+  background: var(--cg-ground);
+  padding: clamp(.55rem, 2vw, 1.35rem);
+  border-radius: 1.2rem;
+}
+
+.skill-map-v7 .skill-map-title {
+  padding: clamp(.7rem, 2vw, 1.25rem);
+  border-radius: var(--elv-r-lg);
+  background: color-mix(in srgb, var(--cg-mark) 9%, var(--cg-panel));
+}
+
+.cg-map.skill-map-v7 h1 {
+  font: 400 clamp(2rem, 4vw, 3rem)/1.15 var(--map-v7-display);
+  letter-spacing: -.025em;
+  text-transform: none;
+}
+
+.cg-map.skill-map-v7 :is(.skill-map-card h2, .skill-map-card-cg h2, .skill-map-dialog h2) {
+  font-family: var(--map-v7-display);
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.cg-map.skill-map-v7 :is(.elv-card, .skill-map-card, .skill-map-card-cg, .skill-map-relief-box, .skill-map-dialog, .ai-prop) {
+  border-radius: var(--elv-r-lg);
+}
+
+.cg-map.skill-map-v7 :is(.elv-btn, .elv-badge) {
+  border-radius: 999px;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.cg-map.skill-map-v7 .skill-map-primary { color: var(--elv-action-text); }
+.cg-map.skill-map-v7 .skill-map-pick { border-radius: var(--elv-r-md); }
+
+.cg-map.skill-map-v7 .skill-map-views {
+  flex-wrap: wrap;
+  gap: .2rem;
+  max-width: 100%;
+  padding: .2rem;
+  border-color: var(--cg-muted);
+  border-radius: var(--elv-r-md);
+  background: var(--cg-panel);
+}
+
+.cg-map.skill-map-v7 .skill-map-views button {
+  border: 0;
+  border-radius: .5rem;
+  padding-inline: clamp(.6rem, 2vw, .9rem);
+  font: 600 .9rem var(--cg-font-sans);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.cg-map.skill-map-v7 .skill-map-views button[aria-pressed='true'] {
+  background: var(--cg-mark);
+  color: var(--elv-action-text);
+}

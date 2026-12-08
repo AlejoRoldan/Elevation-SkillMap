@@ -10,6 +10,9 @@ import { PersonScreen } from './PersonScreen'
 import { JournalRecent, JournalRecentList } from './JournalRecent'
 import { journalCopy, journalDate } from './journalCopy'
 import './journal.css'
+import './journalV7.css'
+
+const journalV7 = import.meta.env.VITE_ENABLE_LANDING_V7 === 'true'
 
 // ES-138: fecha local de hoy (no la UTC del servidor) como valor inicial de una entrada nueva.
 const localToday = () => { const now = new Date(); return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10) }
@@ -32,6 +35,7 @@ function JournalSession({ token }: { token: string }) {
   const [inspection, setInspection] = useState(false); const [conflict, setConflict] = useState<Entry | null>(null)
   const [dialog, setDialog] = useState<'delete' | 'cancel' | 'discard' | null>(null)
   const alive = useRef(true); const lock = useRef(false); const acknowledgedId = useRef<number | null>(null)
+  const editForm = useRef<HTMLFormElement>(null)
   const requestId = useRef(crypto.randomUUID()) // ES-163: identifica este borrador nuevo; reintentar con el mismo no duplica la entrada
   const current = useCallback(() => alive.current && localStorage.getItem('elevation_token') === token, [token])
   const dirty = editing && (date !== (saved?.date || (isNew ? defaultDate : '')) || content !== (saved?.content || ''))
@@ -59,6 +63,10 @@ function JournalSession({ token }: { token: string }) {
     return () => { alive.current = false }
     // Token/path changes remount the session; language changes do not reload private drafts.
   }, [token, id, isNew, isList, current, loadAttempt])
+
+  useEffect(() => {
+    if (journalV7 && editing && !loading && !expired) editForm.current?.querySelector('textarea')?.focus()
+  }, [editing, loading, expired])
 
   const inspect = async () => {
     if (lock.current) return
@@ -123,13 +131,17 @@ function JournalSession({ token }: { token: string }) {
   }
   const rows = <JournalRecentList entries={entries} lang={lang} selected={id} />
   // ES-307 (PR 3): Cartografía. Mismas condiciones, acciones y textos; solo cambian las piezas (PersonScreen, cg-card, Button, TextField/TextAreaField, Dialog) y el estilo.
-  const statusWarn = !!notice && notice !== c.saved
-  return <PersonScreen title={j.title} lead={j.private} wide>
+  const statusWarn = !!notice && notice !== c.saved && (!journalV7 || (notice !== c.current && notice !== c.deleted))
+  return <PersonScreen title={j.title} lead={j.private} wide
+    className={journalV7 ? 'journal-v7' : undefined}
+    headerAction={journalV7 && !expired && !editing && !busy && !uncertain
+      ? <Link className="cg-btn pg-new-entry" to="/app/diary/new">{c.new}</Link>
+      : undefined}>
     <div className="pg-actions"><Button variant="ghost" disabled aria-describedby="journal-bridge-note">{j.bridge}</Button><p id="journal-bridge-note" className="cg-hint">{j.bridgeNote}</p></div>
     {expired ? <p role="alert" className="cg-banner cg-banner--error"><span className="cg-banner__title">{c.session} <Link to="/login">{c.login}</Link></span></p> : <div className="pg-work"><section className="cg-card pg-sheet" aria-labelledby="journal-entry-title">
     <div className="pg-sheet-top"><h2 id="journal-entry-title" className="pg-eyebrow">{j.entry}</h2><p id="journal-save-status" role="status" aria-live="polite" className={statusWarn ? 'pg-status pg-status--warn' : 'pg-status'}>{busy ? c.saving : loading ? c.loading : notice || (editing ? dirty ? c.dirty : isNew ? c.new : c.saved : saved ? c.saved : '')}</p></div>
     {isList ? <><p>{j.select}</p><p className="cg-hint" id="journal-privacy-list">{c.privacy}</p></> : !loading && <>
-      {unavailable ? <p>{c.unavailable}</p> : editing ? <form noValidate onSubmit={event => { event.preventDefault(); void save() }}>
+      {unavailable ? <p>{c.unavailable}</p> : editing ? <form noValidate ref={editForm} onSubmit={event => { event.preventDefault(); void save() }}>
         <div className="pg-date"><TextField label={c.date} id="entry-date" type="date" required value={date} aria-invalid={!!errors.date} aria-describedby={errors.date ? 'entry-date-error' : 'journal-save-status'} disabled={busy || !!uncertain} onChange={event => { setDate(event.target.value); setNotice(''); setErrors(e => ({ ...e, date: undefined })) }} />{errors.date && <p id="entry-date-error" className="cg-error" role="alert">{errors.date}</p>}</div>
         <TextAreaField className="pg-paper" label={c.content} id="entry-content" rows={8} required maxLength={10000} aria-invalid={!!errors.content} aria-describedby={errors.content ? 'entry-content-error' : 'journal-save-status journal-privacy journal-draft-warning journal-counter'} value={content} disabled={busy || !!uncertain} onChange={event => { setContent(event.target.value); setNotice(''); setErrors(e => ({ ...e, content: undefined })) }} />{errors.content && <p id="entry-content-error" className="cg-error" role="alert">{errors.content}</p>}
         <div className="pg-paper-footer"><span id="journal-counter">{content.length.toLocaleString(lang)} / {(10000).toLocaleString(lang)} {j.count}</span><span>{j.manual}</span></div>
@@ -141,7 +153,7 @@ function JournalSession({ token }: { token: string }) {
       {uncertain && <div className="cg-banner cg-banner--error"><p className="cg-banner__title">{uncertain === 'create' ? c.unknown : uncertain === 'delete' ? c.deleteError : j.unconfirmed}</p><div className="pg-actions">{uncertain === 'create' && <><Button disabled={busy} onClick={() => void save(true)}>{j.retrySave}</Button><p className="cg-hint">{j.retryHint}</p></>}<Button variant="ghost" disabled={busy} onClick={() => void inspect()}>{c.inspect}</Button></div>{uncertain === 'create' && <><p>{c.duplicate}</p><Button variant="ghost" disabled={busy} onClick={() => setDialog('discard')}>{c.discard}</Button></>}{inspection && rows}</div>}
       <p className="cg-hint">{c.deleteLimit}</p><Link to="/app/diary">{c.journal}</Link>
     </>}
-    </section><JournalRecent key={`${saved?.updatedAt || ''}:${unavailable}`} token={token} lang={lang} selected={id} onSessionExpired={() => failure(new SpaceError(401), c.loadError)} /></div>}
+    </section><JournalRecent key={`${saved?.updatedAt || ''}:${unavailable}`} token={token} lang={lang} selected={id} showNewEntry={!journalV7} onSessionExpired={() => failure(new SpaceError(401), c.loadError)} /></div>}
     <Dialog open={!!dialog && !expired} onClose={() => setDialog(null)} title={dialog === 'delete' ? c.remove : c.leave}
       actions={<><Button variant="ghost" onClick={() => setDialog(null)}>{c.stay}</Button><Button variant={dialog === 'delete' ? 'danger' : 'primary'} onClick={() => {
         if (dialog === 'delete') { void remove(); return }
