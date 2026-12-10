@@ -1,5 +1,5 @@
 // Arranque compartido de las pruebas HTTP + PostgreSQL de ES-189 (ES-280, ES-281): base desechable con migraciones, el server.js REAL, usuarios sintéticos y un cliente http.
-//   Solo loopback. La IA y el correo se sustituyen por dobles; nada sale de la máquina.
+//   Solo loopback. La IA y, por defecto, el envío de invitaciones se sustituyen por dobles.
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const { once } = require('node:events');
@@ -10,7 +10,7 @@ const { Sequelize } = require('sequelize');
 
 const backend = path.resolve(__dirname, '..', '..');
 
-async function startRealApi(t, { envVar, prefix }) {
+async function startRealApi(t, { envVar, prefix, useRealMail = false }) {
   assert.ok(process.env[envVar], `Se requiere ${envVar} (clúster desechable en loopback)`);
   const target = new URL(process.env[envVar]);
   assert.ok(['127.0.0.1', 'localhost', '[::1]'].includes(target.hostname), 'Solo loopback');
@@ -39,8 +39,14 @@ async function startRealApi(t, { envVar, prefix }) {
   process.env.AI_BUDGET_TOKENS_PER_USER = '1000000000'; process.env.AI_BUDGET_PERIOD = 'month';
   const dbModule = require.resolve('../../database');
   require.cache[dbModule] = { id: dbModule, filename: dbModule, loaded: true, exports: { sequelize: app, connectDB: async () => {} } };
-  const mailer = { sent: true }; const mailerModule = require.resolve('../../utils/mailer'); const realMailer = require('../../utils/mailer');
-  require.cache[mailerModule] = { id: mailerModule, filename: mailerModule, loaded: true, exports: { ...realMailer, sendInvitation: async () => ({ sent: mailer.sent }) } };
+  if (useRealMail) {
+    assert.equal(process.env.MAIL_PROVIDER, 'smtp', 'La prueba usa el transporte SMTP');
+    assert.equal(process.env.SMTP_HOST, '127.0.0.1', 'El servicio de correo debe ser local');
+  } else {
+    const mailerModule = require.resolve('../../utils/mailer');
+    const realMailer = require('../../utils/mailer');
+    require.cache[mailerModule] = { id: mailerModule, filename: mailerModule, loaded: true, exports: { ...realMailer, sendInvitation: async () => ({ sent: true }) } };
+  }
   const anthropicModule = require.resolve('../../utils/anthropic');
   const provider = { calls: 0, requests: [] };
   require.cache[anthropicModule] = { id: anthropicModule, filename: anthropicModule, loaded: true, exports: {
